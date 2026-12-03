@@ -252,7 +252,9 @@ h3 { font-weight:650; letter-spacing:-0.005em; }
 .modal-box { border-radius:var(--shape-xl); border-color:transparent; box-shadow:0 8px 32px rgba(0,0,0,0.35); }
 .upload-zone { border-radius:var(--shape-xl); border-width:2px; }
 .crop-canvas-wrap,.crop-canvas-wrap img { border-radius:var(--shape-md); }
-#trim-timeline { border-radius:var(--shape-lg); border-color:transparent; }
+#trim-timeline { border-radius:var(--shape-lg); border-color:transparent; overflow:visible; }
+#trim-waveform { border-radius:inherit; overflow:hidden; }
+#trim-selection { border-radius:inherit; }
 /* buttons: full-round, shape morph on press (M3E) */
 .btn-primary { border-radius:var(--shape-full); min-height:48px; padding-inline:24px; font-weight:650; letter-spacing:0.01em;
   transition:border-radius var(--dur-fast) var(--ease-spatial),transform var(--dur-fast) var(--ease-spatial),box-shadow var(--dur-fast) var(--ease-effects); }
@@ -654,7 +656,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
         <span id="trim-selected-dur" class="text-xs text-primary font-mono">-- selected</span>
       </div>
       <div id="trim-timeline">
-        <div id="trim-waveform" class="absolute inset-0 flex items-end px-2 pb-2 opacity-30"></div>
+        <div id="trim-waveform" class="absolute inset-0 flex items-end justify-between px-2 pb-2 opacity-30"></div>
         <div id="trim-selection"></div>
         <div id="trim-handle-start" class="trim-handle" style="left:0%"></div>
         <div id="trim-handle-end" class="trim-handle" style="left:100%"></div>
@@ -857,11 +859,11 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <section class="grid grid-cols-2 gap-3">
       <div>
         <p class="label uppercase mb-1">開始時間</p>
-        <input id="gif-start" class="input-field font-mono" placeholder="00:00:00" oninput="gifUpdate()"/>
+        <input id="gif-start" class="input-field font-mono" placeholder="先頭から" oninput="gifUpdate()"/>
       </div>
       <div>
         <p class="label uppercase mb-1">長さ (秒)</p>
-        <input id="gif-duration" class="input-field font-mono" placeholder="5" oninput="gifUpdate()"/>
+        <input id="gif-duration" class="input-field font-mono" placeholder="全体" oninput="gifUpdate()"/>
       </div>
     </section>
 
@@ -1811,7 +1813,8 @@ function updateTrimSelection() {
 function generateWaveform() {
   const container = document.getElementById('trim-waveform');
   container.innerHTML = '';
-  const bars = 80;
+  // 1 bar = 2px + 1px margin each side; fill the timeline width (min 40 bars)
+  const bars = Math.max(40, Math.floor((container.clientWidth - 16) / 4));
   for (let i = 0; i < bars; i++) {
     const bar = document.createElement('span');
     bar.className = 'waveform-bar';

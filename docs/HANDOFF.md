@@ -1,4 +1,4 @@
-# HANDOFF（2026-11-23 時点・「今の状態」として上書き）
+# HANDOFF（2026-12-03 時点・「今の状態」として上書き）
 
 ## 目的
 mediaforge（ffmpeg / ImageMagick / yt-dlp のローカル Web UI、FastAPI + 単一 index.html）の依存更新・堅牢化・systemd 同梱・M3 Expressive 化。認証なし・0.0.0.0 待ち受けは本人の意図なので変えない。
@@ -13,18 +13,26 @@ mediaforge（ffmpeg / ImageMagick / yt-dlp のローカル Web UI、FastAPI + �
 - systemd user unit を登録・起動済み（`systemd/install.sh`、`mediaforge.service` は enabled / active、http 200 確認、Linger=yes 済み）。操作は README 参照
 - M3 Expressive の上書き層を `static/index.html` の `<style>` 末尾に追加（形・動き・state layer・switch・slider・nav）。Tailwind の radius も拡大。CRF/Bitrate 切替の未選択表示、スマホ下部ナビの切れ、select の省略も対応。確認は Video・Download（ダーク／ライト・デスクトップ／スマホ幅）のみ
 
-## 残っていること
-- 点検済み（Home/Image/Files/Queue/Settings、崩れなし）。Settings のテーマボタンは修正済み。残る指摘は M3E 以前からの仕様で未対応: Image の Start が入力未選択でも有効色／Queue の Clear Done が無効表示にならない／日本語と英語の混在／Trim・Crop の M3E 見た目は未撮影
-- 未対応の軽微な点: サイドバーの CPU バーが値よりやや長く見えることがある（更新タイミングの見え方と判断）
+- 全画面を点検済み（Home/Video/Download/Image/Files/Queue/Settings、12-03 に Trim/Crop/GIF をダーク・ライト×PC・スマホ、未選択・読み込み後で撮影）
+- 12-03 の修正: Trim の波形が PC 幅で左3割しか描かれない（本数固定80本→幅に合わせる＋justify-between）／タイムライン両端のつまみが半分切れる（M3E 層で `#trim-timeline` を overflow:visible、波形・選択範囲は角丸を継承）／GIF の開始時間・長さの入力例「00:00:00」「5」が、空欄＝先頭から全体という実際の動作と食い違う（入力例を「先頭から」「全体」に）
+- スマホで下部ナビが中身を隠して見えるのは全体撮り（fullPage）のときだけ。スクロールしきれば隠れない（確認済み）
+
+## 残っていること（どれも M3E 以前からの仕様。直すかは任意）
+- 日本語と英語の混在（GIF だけ日本語ラベル、ほかは英語の大文字ラベル）
+- ファイル未選択時の作りの違い（Trim/Crop は何も出ない、GIF は設定とボタンが出て押せる色）。Image の Start・Queue の Clear Done も無効表示にならない
+- 時刻表記がばらばら（0:00:00／00:00:08.000／0:08 selected）
+- 細かい点: Crop の X/Y/W/H が中央寄せ、GIF アイコンが小さい、スマホ上部の「--」（温度）に見出し無し、選択ボタンの太字で1px ずれる、サイドバーの CPU バーの見え方
 
 ## 次のセッションが最初にやること
 1. `git status` で状態を確認
-2. 未確認画面を撮って screen-auditor に回し、崩れがあれば `static/index.html` の「Material 3 Expressive layer」ブロックを直す
+2. 上の「残っていること」を直すなら、言語をどちらに揃えるかだけ本人に確認する（ほかは仮決定で進めてよい）
 
 ## 本人の判断（解決済み）
 - フォントは Inter のまま（Roboto Flex にはしない）。M3E 化の commit は push 済み
 
 ## 触ってはいけないもの・注意
+- Web アプリで配布物（版）は無いので appshelf には載せていない
+- 画面の撮り方: uploads/ に ffmpeg の testsrc2 で試験動画を作り、Playwright で `trimFilesChanged([{path,name}])` などを呼ぶと中身ありの画面になる（撮り終えたら動画は消す）
 - 待ち受け 0.0.0.0・認証なしは意図。変えない
 - systemd のサービスは動かしたままにしてある（`systemctl --user restart mediaforge` で `index.html`・`main.py` の変更が反映される。止めるなら `./systemd/install.sh uninstall`）
 - M3E を戻す: `git revert ccefc63`（その後のナビ調整は 76f42c1）。M3E はブロックごと消せば元に戻る
