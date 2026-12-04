@@ -912,7 +912,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
       <div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
         <div>
           <p class="text-sm text-on-surface">パレット最適化</p>
-          <p class="text-xs text-on-surface-variant">高品質GIF (処理時間が増加)</p>
+          <p class="text-xs text-on-surface-variant">GIF の画質が上がります（処理に時間がかかります）</p>
         </div>
         <div class="toggle on" id="tog-gif-palette" onclick="toggleEl('tog-gif-palette'); gifUpdate()">
           <div class="toggle-thumb"></div>
@@ -1277,7 +1277,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
         <div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
           <div>
             <p class="text-sm text-on-surface">プレイリスト全体</p>
-            <p class="text-xs text-on-surface-variant">デフォルトは最初の1件のみ</p>
+            <p class="text-xs text-on-surface-variant">オフのときは最初の1件だけダウンロードします</p>
           </div>
           <div class="toggle off" id="tog-dl-playlist" onclick="toggleEl('tog-dl-playlist'); dlUpdate()">
             <div class="toggle-thumb"></div>
@@ -1294,7 +1294,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
       <section>
         <div class="flex items-center justify-between mb-1">
           <p class="label uppercase">Cookie ファイル (任意)</p>
-          <span class="text-xs text-on-surface-variant">認証が必要なサイト向け</span>
+          <span class="text-xs text-on-surface-variant">ログインが必要なサイトで使います</span>
         </div>
         <div class="flex gap-2">
           <input id="dl-cookies" class="input-field flex-1 text-sm" placeholder="/path/to/cookies.txt" oninput="dlUpdate()"/>
@@ -2585,7 +2585,7 @@ function renderOutputFileList(files) {
 }
 
 async function deleteOutputFile(pathEnc, name, btn) {
-  if (!confirm('"' + name + '" を削除しますか？')) return;
+  if (!confirm('「' + name + '」を削除しますか？')) return;
   btn.disabled = true;
   try {
     const r = await fetch('/api/output-files?path=' + pathEnc, { method: 'DELETE' });
@@ -2812,7 +2812,7 @@ function gifFilesChanged(files) {
   if (inp && files.length) inp.value = files[0].path;
   const nameEl = document.getElementById('gif-input-name');
   if (nameEl) {
-    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' ファイル選択中';
+    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' 個のファイルを選択中';
     nameEl.classList.remove('text-on-surface-variant');
     nameEl.classList.add('text-on-surface');
   }
@@ -2857,7 +2857,7 @@ function gifUpdate() {
 
 async function startGif() {
   if (!capabilities.ffmpeg) { alert('FFmpeg が見つかりません'); return; }
-  if (!gifFiles.length) { alert('入力ファイルを指定してください'); return; }
+  if (!gifFiles.length) { alert('入力ファイルを選択してください'); return; }
   const outDir = capabilities.outputs_dir || '/tmp';
   const fps      = parseInt(document.getElementById('gif-fps').value);
   const width    = parseInt(document.getElementById('gif-width').value) || 0;
@@ -2918,7 +2918,7 @@ function imgFilesChanged(files) {
   if (inp && files.length) inp.value = files[0].path;
   const nameEl = document.getElementById('img-input-name');
   if (nameEl) {
-    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' ファイル選択中';
+    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' 個のファイルを選択中';
     nameEl.classList.remove('text-on-surface-variant');
     nameEl.classList.add('text-on-surface');
   }
@@ -2931,7 +2931,7 @@ function convFilesChanged(files) {
   if (inp && files.length) inp.value = files[0].path;
   const nameEl = document.getElementById('conv-input-name');
   if (nameEl) {
-    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' ファイル選択中';
+    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' 個のファイルを選択中';
     nameEl.classList.remove('text-on-surface-variant');
     nameEl.classList.add('text-on-surface');
   }
@@ -2944,7 +2944,7 @@ function trimFilesChanged(files) {
   if (inp && files.length) inp.value = files[0].path;
   const nameEl = document.getElementById('trim-input-name');
   if (nameEl) {
-    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' ファイル選択中';
+    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' 個のファイルを選択中';
     nameEl.classList.remove('text-on-surface-variant');
     nameEl.classList.add('text-on-surface');
   }
@@ -2957,7 +2957,7 @@ function cropFilesChanged(files) {
   if (inp && files.length) inp.value = files[0].path;
   const nameEl = document.getElementById('crop-input-name');
   if (nameEl) {
-    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' ファイル選択中';
+    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' 個のファイルを選択中';
     nameEl.classList.remove('text-on-surface-variant');
     nameEl.classList.add('text-on-surface');
   }
@@ -3001,7 +3001,7 @@ function imgUpdate() {
 async function startImageJob() {
   if (!capabilities.imagemagick) { alert('ImageMagick が見つかりません'); return; }
   const files = state.imgFiles;
-  if (!files.length) { alert('入力ファイルを指定してください'); return; }
+  if (!files.length) { alert('入力ファイルを選択してください'); return; }
   const outDir = capabilities.outputs_dir || '/tmp';
   const params = _imgParams();
   for (const f of files) {
@@ -3244,7 +3244,7 @@ async function fetchFormats() {
     }
 
     if (!d.formats || !d.formats.length) {
-      if (status) status.textContent = 'フォーマット情報なし';
+      if (status) status.textContent = 'フォーマット情報がありません';
       return;
     }
 
@@ -3253,7 +3253,7 @@ async function fetchFormats() {
     _buildAndRenderFormats(d.formats);
 
     const total = d.formats.filter(f => f.ext !== 'mhtml').length;
-    if (status) status.textContent = total + '件';
+    if (status) status.textContent = total + ' 件';
   } catch(e) {
     if (status) status.innerHTML = '<span style="color:var(--c-error)">' + e.message + '</span>';
   }
@@ -3414,7 +3414,7 @@ function clearFormatId() {
 async function startDownload() {
   if (!capabilities.yt_dlp) { alert('yt-dlp が見つかりません'); return; }
   const url = document.getElementById('dl-url').value.trim();
-  if (!url) { alert('URLを入力してください'); return; }
+  if (!url) { alert('URL を入力してください'); return; }
   const outdir = capabilities.downloads_dir || '/tmp';
   const quality = document.getElementById('dl-quality').value;
   const fmtId = document.getElementById('dl-format-id').value.trim();
@@ -3574,7 +3574,7 @@ async function _loadFpList() {
       for (const f of files) el.appendChild(_makeFpRow(f));
     }
   } catch(e) {
-    el.innerHTML = '<p class="text-sm text-error text-center py-8">読み込みエラー</p>';
+    el.innerHTML = '<p class="text-sm text-error text-center py-8">読み込めませんでした</p>';
   }
 }
 
@@ -3725,7 +3725,7 @@ function openPreview(pathEnc, nameEnc, isVideo, isImage) {
 
   const src = '/api/media?path=' + pathEnc;
   if (isVideo) {
-    content.innerHTML = `<video controls autoplay class="rounded-lg" style="max-width:100%;max-height:calc(100vh - 100px);outline:none" onerror="this.outerHTML='<p class=\\'text-on-surface-variant text-sm text-center\\'>このフォーマットはブラウザで再生できません。ダウンロードしてご確認ください。</p>'">
+    content.innerHTML = `<video controls autoplay class="rounded-lg" style="max-width:100%;max-height:calc(100vh - 100px);outline:none" onerror="this.outerHTML='<p class=\\'text-on-surface-variant text-sm text-center\\'>このフォーマットはブラウザで再生できません。ダウンロードして再生してください。</p>'">
       <source src="${src}">
       <p class="text-on-surface-variant text-sm text-center">このフォーマットはブラウザで再生できません。</p>
     </video>`;
@@ -3768,7 +3768,7 @@ async function openFileInfo(pathEnc) {
     const d = await r.json();
     _renderFileInfo(d);
   } catch(e) {
-    content.innerHTML = '<p class="text-sm text-error text-center py-8">情報の取得に失敗しました</p>';
+    content.innerHTML = '<p class="text-sm text-error text-center py-8">情報を取得できませんでした</p>';
   }
 }
 
@@ -3833,7 +3833,7 @@ function _renderFileInfo(d) {
   if (job && job.type) {
     const provRows = [];
     const typeLabels = {
-      convert: '変換', trim: 'トリム', crop: 'クロップ', video_to_gif: 'GIF変換',
+      convert: '変換', trim: 'トリム', crop: 'クロップ', video_to_gif: 'GIF 変換',
       image_resize: 'リサイズ', image_convert: 'フォーマット変換', image_compress: '圧縮',
       ytdlp_download: 'ダウンロード',
     };
@@ -3947,7 +3947,7 @@ function _escHtml(s) {
   <div id="fp-confirm-bar" class="hidden px-4 py-3 flex-shrink-0 flex items-center justify-between gap-3" style="border-top:1px solid var(--c-outline-var)">
     <span id="fp-select-count" class="text-sm text-on-surface-variant">0 件選択中</span>
     <button onclick="confirmFpSelection()" class="btn-primary flex items-center gap-2 px-5 h-9 text-sm">
-      <span class="material-symbols-outlined text-base">check</span>確定
+      <span class="material-symbols-outlined text-base">check</span>選択
     </button>
   </div>
   <div id="fp-upload-progress" class="hidden px-4 py-3 flex-shrink-0" style="border-top:1px solid var(--c-outline-var)">
