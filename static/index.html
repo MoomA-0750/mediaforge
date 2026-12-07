@@ -662,7 +662,7 @@ html:lang(ja) .nav-item span:not(.material-symbols-outlined) { font-size:9px !im
     <section id="trim-timeline-section" class="hidden">
       <div class="flex justify-between items-center mb-2">
         <p class="label uppercase" data-i18n="trim.timeline">Timeline</p>
-        <span id="trim-selected-dur" class="text-xs text-primary font-mono" data-i18n="trim.noRange" data-i18n="trim.noRange">-- selected</span>
+        <span id="trim-selected-dur" class="text-xs text-primary font-mono" data-i18n="trim.noRange">-- selected</span>
       </div>
       <div id="trim-timeline">
         <div id="trim-waveform" class="absolute inset-0 flex items-end justify-between px-2 pb-2 opacity-30"></div>
@@ -889,7 +889,7 @@ html:lang(ja) .nav-item span:not(.material-symbols-outlined) { font-size:9px !im
         <div class="flex justify-between text-xs text-on-surface-variant mt-1"><span>1</span><span>30</span></div>
       </div>
       <div>
-        <p class="label uppercase mb-1" data-i18n="common.widthPx" data-i18n="common.widthPx">Width (px)</p>
+        <p class="label uppercase mb-1" data-i18n="common.widthPx">Width (px)</p>
         <div class="relative">
           <select id="gif-width" class="select-field pr-8" onchange="gifUpdate()">
             <option value="0" data-i18n="common.original">Original</option>
@@ -2378,7 +2378,9 @@ function clearCompleted() {
 let logEventSource = null;
 async function showLog(jobId) {
   document.getElementById('log-modal').classList.remove('hidden');
-  document.getElementById('log-modal-title').textContent = t('log.titleWithId', { id: jobId });
+  const title = document.getElementById('log-modal-title');
+  title.removeAttribute('data-i18n');
+  title.textContent = t('log.titleWithId', { id: jobId });
   if (logEventSource) { logEventSource.close(); logEventSource = null; }
   const r = await fetch('/api/jobs/' + jobId);
   const job = await r.json();

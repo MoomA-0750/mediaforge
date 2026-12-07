@@ -6,7 +6,8 @@ const I18N = (() => {
   const dicts = { en: {}, ja: {} };
 
   function setting() {
-    const s = localStorage.getItem(STORAGE_KEY);
+    let s = null;
+    try { s = localStorage.getItem(STORAGE_KEY); } catch (e) { /* 保存領域が使えないブラウザは自動 */ }
     return SUPPORTED.includes(s) ? s : 'auto';
   }
   function browserTags() {
@@ -68,7 +69,7 @@ const I18N = (() => {
 
   async function load(name) {
     try {
-      const r = await fetch(`/static/i18n/${name}.json`, { cache: 'no-cache' });
+      const r = await fetch(`/static/i18n/${name}.json`, { cache: 'no-cache', signal: AbortSignal.timeout(5000) });
       if (r.ok) dicts[name] = await r.json();
     } catch (e) { console.warn('i18n: failed to load', name, e); }
   }
@@ -82,7 +83,11 @@ const I18N = (() => {
   root.classList.add('i18n-pending');
   const reveal = () => root.classList.remove('i18n-pending');
   setTimeout(reveal, 2000);
-  const ready = Promise.all([...SUPPORTED.map(load), domReady]).then(() => { apply(); reveal(); });
+  // 訳の適用に失敗しても ready は解決させる（画面の初期化がこの後に続く）
+  const ready = Promise.all([...SUPPORTED.map(load), domReady])
+    .then(() => apply())
+    .catch(e => console.error('i18n:', e))
+    .finally(reveal);
 
   return { ready, t, has, apply, set, setting, lang, locale };
 })();

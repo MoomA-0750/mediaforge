@@ -178,8 +178,8 @@
   "picker.outputs": "出力ファイル",
   "picker.select": "選択",
   "picker.empty": "ファイルがありません",
-  "picker.noUploads": "アップロードされたファイルがありません",
-  "picker.noOutputs": "出力ファイルがありません",
+  "picker.noUploads": "アップロードしたファイルはありません",
+  "picker.noOutputs": "出力ファイルはありません",
   "picker.addHint": "「アップロード」ボタンで追加できます",
   "picker.loadFailed": "読み込めませんでした",
   "picker.selectedCount": {
