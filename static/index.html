@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -14,6 +14,7 @@
 <script>
 (function(){var s=localStorage.getItem('mf-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='light'||(s!=='dark'&&!d))document.documentElement.classList.add('light');})();
 </script>
+<script src="/static/i18n.js"></script>
 <script src="/static/vendor/tailwindcss-3.4.17.js"></script>
 <script>
 tailwind.config = {
@@ -307,6 +308,14 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 .crop-box { border-radius:4px; }
 ::-webkit-scrollbar { width:8px; height:8px; }
 ::-webkit-scrollbar-thumb { border-radius:var(--shape-full); }
+/* 辞書が読み込まれるまで隠す（i18n.js） */
+.i18n-pending body { visibility:hidden; }
+/* 日本語は文節で折り返す。短いボタンと下部ナビは折り返さない */
+html:lang(ja) :is(p,h2) { word-break:auto-phrase; }
+p { text-wrap:pretty; }
+.nav-item span:not(.material-symbols-outlined),[id^="theme-btn-"],[id^="lang-btn-"] { white-space:nowrap; }
+[id^="theme-btn-"],[id^="lang-btn-"] { padding-inline:8px; }
+html:lang(ja) .nav-item span:not(.material-symbols-outlined) { font-size:9px !important; letter-spacing:-0.02em; }
 </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -320,7 +329,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
   <div class="flex items-center gap-2">
     <span id="sys-cpu" class="chip" style="background:var(--c-secondary-cont);color:var(--c-on-secondary-cont)">CPU --</span>
     <span id="sys-temp" class="chip" style="background:var(--c-surface-mid);color:var(--c-on-surface-muted);border:1px solid var(--c-outline-var)">-- °C</span>
-    <button onclick="showView('settings')" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface-variant">
+    <button onclick="showView('settings')" title="Settings" data-i18n-title="nav.settings" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface-variant">
       <span class="material-symbols-outlined text-xl">settings</span>
     </button>
   </div>
@@ -337,31 +346,31 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
   <nav class="flex-1 overflow-y-auto py-2 space-y-0.5 px-2">
     <div class="snav-item active" id="snav-dashboard" onclick="showView('dashboard')">
       <span class="material-symbols-outlined fill-icon text-xl">dashboard</span>
-      <span class="text-sm">Home</span>
+      <span class="text-sm" data-i18n="nav.home">Home</span>
     </div>
     <div class="snav-item" id="snav-convert" onclick="showView('convert')">
       <span class="material-symbols-outlined text-xl">sync</span>
-      <span class="text-sm">Video</span>
+      <span class="text-sm" data-i18n="nav.video">Video</span>
     </div>
     <div class="snav-item" id="snav-image" onclick="showView('image')">
       <span class="material-symbols-outlined text-xl">image</span>
-      <span class="text-sm">Image</span>
+      <span class="text-sm" data-i18n="nav.image">Image</span>
     </div>
     <div class="snav-item" id="snav-download" onclick="showView('download')">
       <span class="material-symbols-outlined text-xl">download</span>
-      <span class="text-sm">Download</span>
+      <span class="text-sm" data-i18n="nav.download">Download</span>
     </div>
     <div class="snav-item" id="snav-files" onclick="showView('files')">
       <span class="material-symbols-outlined text-xl">folder</span>
-      <span class="text-sm">Files</span>
+      <span class="text-sm" data-i18n="nav.files">Files</span>
     </div>
     <div class="snav-item" id="snav-queue" onclick="showView('queue')">
       <span class="material-symbols-outlined text-xl">queue</span>
-      <span class="text-sm">Queue</span>
+      <span class="text-sm" data-i18n="nav.queue">Queue</span>
     </div>
     <div class="snav-item" id="snav-settings" onclick="showView('settings')">
       <span class="material-symbols-outlined text-xl">settings</span>
-      <span class="text-sm">Settings</span>
+      <span class="text-sm" data-i18n="nav.settings">Settings</span>
     </div>
   </nav>
   <!-- System stats at bottom -->
@@ -377,7 +386,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     </div>
     <div class="progress-bar"><div id="snav-mem-bar" class="progress-bar-fill" style="width:0%;background:var(--c-secondary)"></div></div>
     <div class="flex items-center justify-between text-xs text-on-surface-variant">
-      <span>Temp</span>
+      <span data-i18n="system.temp">Temp</span>
       <span id="snav-temp" class="font-mono">--</span>
     </div>
   </div>
@@ -391,7 +400,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
     <!-- System Health -->
     <section>
-      <p class="label uppercase mb-2">System Health</p>
+      <p class="label uppercase mb-2" data-i18n="system.health">System health</p>
       <div class="card-low p-4 space-y-3">
         <div>
           <div class="flex justify-between mb-1">
@@ -408,31 +417,31 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
           <div class="progress-bar"><div id="dash-mem-bar" class="progress-bar-fill" style="width:0%;background:var(--c-secondary)"></div></div>
         </div>
         <div class="flex gap-4 text-xs text-on-surface-variant">
-          <span>Active jobs: <span id="dash-jobs" class="text-on-surface font-mono">0</span></span>
-          <span>Temp: <span id="dash-temp" class="text-on-surface font-mono">--</span></span>
+          <span><span data-i18n="system.activeJobs">Active jobs:</span> <span id="dash-jobs" class="text-on-surface font-mono">0</span></span>
+          <span><span data-i18n="system.tempLabel">Temp:</span> <span id="dash-temp" class="text-on-surface font-mono">--</span></span>
         </div>
       </div>
     </section>
 
     <!-- Quick Actions -->
     <section>
-      <p class="label uppercase mb-2">Quick Actions</p>
+      <p class="label uppercase mb-2" data-i18n="home.quickActions">Quick actions</p>
       <div class="grid grid-cols-2 gap-3">
         <button onclick="showView('convert')" class="flex flex-col items-center justify-center gap-2 py-5 rounded-2xl bg-secondary-container text-on-secondary-container active:scale-95 transition-transform">
           <span class="material-symbols-outlined text-3xl">sync</span>
-          <span class="text-sm font-medium">Conversion</span>
+          <span class="text-sm font-medium" data-i18n="op.convert">Convert</span>
         </button>
         <button onclick="showView('trim')" class="flex flex-col items-center justify-center gap-2 py-5 rounded-2xl card text-on-surface active:scale-95 transition-transform">
           <span class="material-symbols-outlined text-3xl text-secondary">content_cut</span>
-          <span class="text-sm font-medium">Trim</span>
+          <span class="text-sm font-medium" data-i18n="op.trim">Trim</span>
         </button>
         <button onclick="showView('image')" class="quick-action-btn flex flex-col items-center justify-center gap-2 py-5 rounded-2xl card text-on-surface active:scale-95 transition-transform" data-requires="imagemagick">
           <span class="material-symbols-outlined text-3xl text-secondary">image</span>
-          <span class="text-sm font-medium">Image</span>
+          <span class="text-sm font-medium" data-i18n="nav.image">Image</span>
         </button>
         <button onclick="showView('download')" class="quick-action-btn flex flex-col items-center justify-center gap-2 py-5 rounded-2xl card text-on-surface active:scale-95 transition-transform" data-requires="yt_dlp">
           <span class="material-symbols-outlined text-3xl text-secondary">download</span>
-          <span class="text-sm font-medium">Download</span>
+          <span class="text-sm font-medium" data-i18n="nav.download">Download</span>
         </button>
       </div>
     </section>
@@ -440,29 +449,29 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <!-- Recent Jobs -->
     <section>
       <div class="flex justify-between items-center mb-2">
-        <p class="label uppercase">Recent Jobs</p>
-        <button onclick="showView('queue')" class="text-xs text-primary">View All</button>
+        <p class="label uppercase" data-i18n="home.recentJobs">Recent jobs</p>
+        <button onclick="showView('queue')" class="text-xs text-primary" data-i18n="home.viewAll">View all</button>
       </div>
       <div id="dash-recent" class="space-y-2">
-        <p class="text-sm text-on-surface-variant text-center py-4">No jobs yet</p>
+        <p class="text-sm text-on-surface-variant text-center py-4" data-i18n="queue.empty">No jobs yet</p>
       </div>
     </section>
   </div>
 
   <!-- ─────────────── CONVERSION ─────────────────────────────────── -->
   <div id="view-convert" class="view p-4 gap-4">
-    <h2 class="text-lg font-semibold text-primary">Video</h2>
+    <h2 class="text-lg font-semibold text-primary" data-i18n="nav.video">Video</h2>
     <section>
-      <p class="label uppercase mb-2">Operation</p>
+      <p class="label uppercase mb-2" data-i18n="op.heading">Operation</p>
       <div class="flex gap-2 flex-wrap">
         <button onclick="showView('convert')" data-vidop="convert" class="vidop-pill op-pill active">
-          <span class="material-symbols-outlined text-base">sync</span>Convert
+          <span class="material-symbols-outlined text-base">sync</span><span data-i18n="op.convert">Convert</span>
         </button>
         <button onclick="showView('trim')" data-vidop="trim" class="vidop-pill op-pill">
-          <span class="material-symbols-outlined text-base">content_cut</span>Trim
+          <span class="material-symbols-outlined text-base">content_cut</span><span data-i18n="op.trim">Trim</span>
         </button>
         <button onclick="showView('crop')" data-vidop="crop" class="vidop-pill op-pill">
-          <span class="material-symbols-outlined text-base">crop</span>Crop
+          <span class="material-symbols-outlined text-base">crop</span><span data-i18n="op.crop">Crop</span>
         </button>
         <button onclick="showView('gif')" data-vidop="gif" class="vidop-pill op-pill">
           <span class="material-symbols-outlined text-base">gif</span>GIF
@@ -472,11 +481,11 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
     <!-- Input file -->
     <section>
-      <p class="label uppercase mb-1">Input File</p>
+      <p class="label uppercase mb-1" data-i18n="common.inputFile">Input file</p>
       <div id="conv-input-display" onclick="openFilePicker('conv-input','video,audio',convFilesChanged,true)"
            class="card-low rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-surface-container-highest transition-colors select-none">
         <span class="material-symbols-outlined text-on-surface-variant flex-shrink-0">video_file</span>
-        <span id="conv-input-name" class="text-sm text-on-surface-variant flex-1 truncate">選択なし</span>
+        <span id="conv-input-name" class="text-sm text-on-surface-variant flex-1 truncate" data-i18n="common.noSelection">No file selected</span>
         <span class="material-symbols-outlined text-on-surface-variant text-base flex-shrink-0">chevron_right</span>
       </div>
       <input id="conv-input" type="hidden"/>
@@ -491,7 +500,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <!-- Format & Codec -->
     <section class="grid grid-cols-2 gap-3">
       <div>
-        <p class="label uppercase mb-1">Container</p>
+        <p class="label uppercase mb-1" data-i18n="convert.container">Container</p>
         <div class="relative">
           <select id="conv-container" class="select-field pr-8" onchange="convContainerChanged()">
             <option value="mp4">MP4</option>
@@ -504,7 +513,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
         </div>
       </div>
       <div>
-        <p class="label uppercase mb-1">Video Codec</p>
+        <p class="label uppercase mb-1" data-i18n="convert.videoCodec">Video codec</p>
         <div class="relative">
           <select id="conv-vcodec" class="select-field pr-8" onchange="convUpdate()">
             <option value="libopenh264">H.264 (OpenH264)</option>
@@ -512,30 +521,30 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
             <option value="hevc_vaapi">H.265 VAAPI (HW)</option>
             <option value="libsvtav1">AV1 (SVT-AV1)</option>
             <option value="libvpx-vp9">VP9</option>
-            <option value="ffv1">FFV1 (lossless)</option>
-            <option value="copy">Copy (no re-encode)</option>
+            <option value="ffv1" data-i18n="convert.ffv1">FFV1 (lossless)</option>
+            <option value="copy" data-i18n="convert.copyVideo">Copy (no re-encode)</option>
           </select>
           <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-base">arrow_drop_down</span>
         </div>
       </div>
       <div>
-        <p class="label uppercase mb-1">Audio Codec</p>
+        <p class="label uppercase mb-1" data-i18n="convert.audioCodec">Audio codec</p>
         <div class="relative">
           <select id="conv-acodec" class="select-field pr-8" onchange="convUpdate()">
             <option value="aac">AAC</option>
             <option value="libopus">Opus</option>
             <option value="libmp3lame">MP3</option>
             <option value="flac">FLAC</option>
-            <option value="copy">Copy</option>
+            <option value="copy" data-i18n="convert.copy">Copy</option>
           </select>
           <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-base">arrow_drop_down</span>
         </div>
       </div>
       <div>
-        <p class="label uppercase mb-1">Resolution</p>
+        <p class="label uppercase mb-1" data-i18n="convert.resolution">Resolution</p>
         <div class="relative">
           <select id="conv-res" class="select-field pr-8" onchange="convUpdate()">
-            <option value="">Original</option>
+            <option value="" data-i18n="common.original">Original</option>
             <option value="1920:1080">1080p</option>
             <option value="1280:720">720p</option>
             <option value="854:480">480p</option>
@@ -550,19 +559,19 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <section id="conv-quality-section" class="card-low p-4 space-y-4">
       <div class="flex items-center gap-3 mb-2">
         <button onclick="setQualityMode('crf')" id="qmode-crf" class="btn-secondary px-3 h-8 text-xs">CRF</button>
-        <button onclick="setQualityMode('bitrate')" id="qmode-bitrate" class="btn-secondary px-3 h-8 text-xs">Bitrate</button>
+        <button onclick="setQualityMode('bitrate')" id="qmode-bitrate" class="btn-secondary px-3 h-8 text-xs" data-i18n="convert.bitrate">Bitrate</button>
       </div>
       <div id="crf-control">
         <div class="flex justify-between mb-1">
-          <span class="text-sm text-on-surface">Quality (CRF)</span>
+          <span class="text-sm text-on-surface" data-i18n="convert.quality">Quality (CRF)</span>
           <span id="crf-val" class="text-sm font-mono text-primary bg-primary-container/20 px-2 rounded-full">23</span>
         </div>
         <input type="range" id="conv-crf" min="0" max="51" value="23" class="w-full" style="background: linear-gradient(to right, var(--c-primary) 45%, var(--c-surface-highest) 45%)" oninput="crfChanged(this)"/>
-        <div class="flex justify-between text-xs text-on-surface-variant mt-1"><span>0 (lossless)</span><span>51 (worst)</span></div>
+        <div class="flex justify-between text-xs text-on-surface-variant mt-1"><span data-i18n="convert.crfBest">0 (lossless)</span><span data-i18n="convert.crfWorst">51 (worst)</span></div>
       </div>
       <div id="bitrate-control" class="hidden">
-        <p class="label uppercase mb-1">Target Bitrate</p>
-        <input id="conv-bitrate" class="input-field" placeholder="e.g. 5M, 2000k" oninput="convUpdate()"/>
+        <p class="label uppercase mb-1" data-i18n="convert.targetBitrate">Target bitrate</p>
+        <input id="conv-bitrate" class="input-field" placeholder="e.g. 5M, 2000k" data-i18n-placeholder="convert.bitrateExample" oninput="convUpdate()"/>
       </div>
     </section>
 
@@ -570,7 +579,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <section class="space-y-1">
       <div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
         <div>
-          <p class="text-sm text-on-surface">Hardware Acceleration</p>
+          <p class="text-sm text-on-surface" data-i18n="convert.hwAccel">Hardware acceleration</p>
           <p class="text-xs text-on-surface-variant">NVENC / VAAPI / auto</p>
         </div>
         <div class="toggle off" id="tog-hw" onclick="toggleEl('tog-hw'); convUpdate()">
@@ -580,7 +589,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
       <div id="hw-select-wrap" class="px-3 pb-2 hidden">
         <div class="relative">
           <select id="conv-hw" class="select-field pr-8 text-sm" onchange="convUpdate()">
-            <option value="auto">Auto</option>
+            <option value="auto" data-i18n="common.auto">Auto</option>
             <option value="cuda">CUDA / NVENC</option>
             <option value="vaapi">VAAPI</option>
             <option value="qsv">Intel QSV</option>
@@ -592,31 +601,31 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
     <!-- Command preview -->
     <section>
-      <p class="label uppercase mb-1">FFmpeg Command</p>
+      <p class="label uppercase mb-1" data-i18n="common.ffmpegCommand">FFmpeg command</p>
       <div id="conv-cmd" class="code-block text-xs">ffmpeg ...</div>
     </section>
 
     <!-- Start button -->
     <button onclick="startConvert()" class="btn-primary h-14 text-base font-semibold w-full">
       <span class="material-symbols-outlined fill-icon">bolt</span>
-      Start Conversion
+      <span data-i18n="convert.start">Start conversion</span>
     </button>
   </div>
 
   <!-- ─────────────── TRIM ────────────────────────────────────────── -->
   <div id="view-trim" class="view p-4 gap-4">
-    <h2 class="text-lg font-semibold text-primary">Video</h2>
+    <h2 class="text-lg font-semibold text-primary" data-i18n="nav.video">Video</h2>
     <section>
-      <p class="label uppercase mb-2">Operation</p>
+      <p class="label uppercase mb-2" data-i18n="op.heading">Operation</p>
       <div class="flex gap-2 flex-wrap">
         <button onclick="showView('convert')" data-vidop="convert" class="vidop-pill op-pill">
-          <span class="material-symbols-outlined text-base">sync</span>Convert
+          <span class="material-symbols-outlined text-base">sync</span><span data-i18n="op.convert">Convert</span>
         </button>
         <button onclick="showView('trim')" data-vidop="trim" class="vidop-pill op-pill active">
-          <span class="material-symbols-outlined text-base">content_cut</span>Trim
+          <span class="material-symbols-outlined text-base">content_cut</span><span data-i18n="op.trim">Trim</span>
         </button>
         <button onclick="showView('crop')" data-vidop="crop" class="vidop-pill op-pill">
-          <span class="material-symbols-outlined text-base">crop</span>Crop
+          <span class="material-symbols-outlined text-base">crop</span><span data-i18n="op.crop">Crop</span>
         </button>
         <button onclick="showView('gif')" data-vidop="gif" class="vidop-pill op-pill">
           <span class="material-symbols-outlined text-base">gif</span>GIF
@@ -626,11 +635,11 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
     <!-- Input -->
     <section>
-      <p class="label uppercase mb-1">Input File</p>
+      <p class="label uppercase mb-1" data-i18n="common.inputFile">Input file</p>
       <div id="trim-input-display" onclick="openFilePicker('trim-input','video,audio',trimFilesChanged,true)"
            class="card-low rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-surface-container-highest transition-colors select-none">
         <span class="material-symbols-outlined text-on-surface-variant flex-shrink-0">video_file</span>
-        <span id="trim-input-name" class="text-sm text-on-surface-variant flex-1 truncate">選択なし</span>
+        <span id="trim-input-name" class="text-sm text-on-surface-variant flex-1 truncate" data-i18n="common.noSelection">No file selected</span>
         <span class="material-symbols-outlined text-on-surface-variant text-base flex-shrink-0">chevron_right</span>
       </div>
       <input id="trim-input" type="hidden"/>
@@ -652,8 +661,8 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <!-- Timeline -->
     <section id="trim-timeline-section" class="hidden">
       <div class="flex justify-between items-center mb-2">
-        <p class="label uppercase">Timeline</p>
-        <span id="trim-selected-dur" class="text-xs text-primary font-mono">-- selected</span>
+        <p class="label uppercase" data-i18n="trim.timeline">Timeline</p>
+        <span id="trim-selected-dur" class="text-xs text-primary font-mono" data-i18n="trim.noRange">-- selected</span>
       </div>
       <div id="trim-timeline">
         <div id="trim-waveform" class="absolute inset-0 flex items-end justify-between px-2 pb-2 opacity-30"></div>
@@ -667,17 +676,17 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <!-- Start / End inputs -->
     <section id="trim-points-section" class="grid grid-cols-2 gap-3 hidden">
       <div class="card-low p-3 space-y-2">
-        <p class="label uppercase">Start Point</p>
+        <p class="label uppercase" data-i18n="trim.startPoint">Start point</p>
         <input id="trim-start" class="input-field font-mono" value="00:00:00" placeholder="HH:MM:SS.ms" oninput="trimUpdate()"/>
         <button onclick="setTrimStart()" class="btn-secondary w-full h-8 text-xs">
-          <span class="material-symbols-outlined text-sm">my_location</span>Set from player
+          <span class="material-symbols-outlined text-sm">my_location</span><span data-i18n="trim.setFromPlayer">Set from player</span>
         </button>
       </div>
       <div class="card-low p-3 space-y-2">
-        <p class="label uppercase">End Point</p>
+        <p class="label uppercase" data-i18n="trim.endPoint">End point</p>
         <input id="trim-end" class="input-field font-mono" value="" placeholder="HH:MM:SS.ms" oninput="trimUpdate()"/>
         <button onclick="setTrimEnd()" class="btn-secondary w-full h-8 text-xs">
-          <span class="material-symbols-outlined text-sm">my_location</span>Set from player
+          <span class="material-symbols-outlined text-sm">my_location</span><span data-i18n="trim.setFromPlayer">Set from player</span>
         </button>
       </div>
     </section>
@@ -686,8 +695,8 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <section id="trim-options-section" class="hidden space-y-1">
       <div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
         <div>
-          <p class="text-sm text-on-surface">Frame-accurate Trim</p>
-          <p class="text-xs text-on-surface-variant">Re-encodes with x264 (slower)</p>
+          <p class="text-sm text-on-surface" data-i18n="trim.accurate">Frame-accurate trim</p>
+          <p class="text-xs text-on-surface-variant" data-i18n="trim.accurateHint">Re-encodes with x264 (slower)</p>
         </div>
         <div class="toggle off" id="tog-accurate" onclick="toggleEl('tog-accurate')">
           <div class="toggle-thumb"></div>
@@ -702,30 +711,30 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
     <!-- Command preview -->
     <section id="trim-cmd-section" class="hidden">
-      <p class="label uppercase mb-1">FFmpeg Command</p>
+      <p class="label uppercase mb-1" data-i18n="common.ffmpegCommand">FFmpeg command</p>
       <div id="trim-cmd" class="code-block text-xs">ffmpeg ...</div>
     </section>
 
     <button id="trim-start-btn" onclick="startTrim()" class="btn-primary h-14 text-base font-semibold w-full hidden">
       <span class="material-symbols-outlined fill-icon">content_cut</span>
-      Start Trim
+      <span data-i18n="trim.start">Start trim</span>
     </button>
   </div>
 
   <!-- ─────────────── CROP ────────────────────────────────────────── -->
   <div id="view-crop" class="view p-4 gap-4">
-    <h2 class="text-lg font-semibold text-primary">Video</h2>
+    <h2 class="text-lg font-semibold text-primary" data-i18n="nav.video">Video</h2>
     <section>
-      <p class="label uppercase mb-2">Operation</p>
+      <p class="label uppercase mb-2" data-i18n="op.heading">Operation</p>
       <div class="flex gap-2 flex-wrap">
         <button onclick="showView('convert')" data-vidop="convert" class="vidop-pill op-pill">
-          <span class="material-symbols-outlined text-base">sync</span>Convert
+          <span class="material-symbols-outlined text-base">sync</span><span data-i18n="op.convert">Convert</span>
         </button>
         <button onclick="showView('trim')" data-vidop="trim" class="vidop-pill op-pill">
-          <span class="material-symbols-outlined text-base">content_cut</span>Trim
+          <span class="material-symbols-outlined text-base">content_cut</span><span data-i18n="op.trim">Trim</span>
         </button>
         <button onclick="showView('crop')" data-vidop="crop" class="vidop-pill op-pill active">
-          <span class="material-symbols-outlined text-base">crop</span>Crop
+          <span class="material-symbols-outlined text-base">crop</span><span data-i18n="op.crop">Crop</span>
         </button>
         <button onclick="showView('gif')" data-vidop="gif" class="vidop-pill op-pill">
           <span class="material-symbols-outlined text-base">gif</span>GIF
@@ -735,11 +744,11 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
     <!-- Input -->
     <section>
-      <p class="label uppercase mb-1">Input File</p>
+      <p class="label uppercase mb-1" data-i18n="common.inputFile">Input file</p>
       <div id="crop-input-display" onclick="openFilePicker('crop-input','video,audio',cropFilesChanged,true)"
            class="card-low rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-surface-container-highest transition-colors select-none">
         <span class="material-symbols-outlined text-on-surface-variant flex-shrink-0">video_file</span>
-        <span id="crop-input-name" class="text-sm text-on-surface-variant flex-1 truncate">選択なし</span>
+        <span id="crop-input-name" class="text-sm text-on-surface-variant flex-1 truncate" data-i18n="common.noSelection">No file selected</span>
         <span class="material-symbols-outlined text-on-surface-variant text-base flex-shrink-0">chevron_right</span>
       </div>
       <input id="crop-input" type="hidden"/>
@@ -747,14 +756,14 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
     <!-- Aspect presets -->
     <section id="crop-aspect-section" class="hidden">
-      <p class="label uppercase mb-2">Aspect Ratio Preset</p>
+      <p class="label uppercase mb-2" data-i18n="crop.aspectPreset">Aspect ratio preset</p>
       <div class="flex gap-2 flex-wrap">
         <button onclick="setCropAspect(16,9)"  data-ar="16:9"  class="aspect-btn op-pill op-pill-sm">16:9</button>
         <button onclick="setCropAspect(9,16)"  data-ar="9:16"  class="aspect-btn op-pill op-pill-sm">9:16</button>
         <button onclick="setCropAspect(1,1)"   data-ar="1:1"   class="aspect-btn op-pill op-pill-sm">1:1</button>
         <button onclick="setCropAspect(4,3)"   data-ar="4:3"   class="aspect-btn op-pill op-pill-sm">4:3</button>
         <button onclick="setCropAspect(21,9)"  data-ar="21:9"  class="aspect-btn op-pill op-pill-sm">21:9</button>
-        <button onclick="setCropAspect(0,0)"   data-ar="free"  class="aspect-btn op-pill op-pill-sm active">Free</button>
+        <button onclick="setCropAspect(0,0)"   data-ar="free"  class="aspect-btn op-pill op-pill-sm active" data-i18n="crop.free">Free</button>
       </div>
     </section>
 
@@ -762,7 +771,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <section id="crop-canvas-section" class="hidden">
       <div class="flex justify-center">
         <div class="crop-canvas-wrap" id="vid-crop-wrap">
-          <img id="crop-thumb" alt="Preview"/>
+          <img id="crop-thumb" alt="Preview" data-i18n-alt="common.preview"/>
           <div class="crop-ov" id="vid-ov-top"></div>
           <div class="crop-ov" id="vid-ov-bottom"></div>
           <div class="crop-ov" id="vid-ov-left"></div>
@@ -779,23 +788,23 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
           </div>
         </div>
       </div>
-      <p class="text-center text-xs text-on-surface-variant mt-2">Drag to reposition · Drag handles to resize</p>
+      <p class="text-center text-xs text-on-surface-variant mt-2" data-i18n="crop.dragHint">Drag to reposition · Drag handles to resize</p>
     </section>
 
     <!-- Crop values -->
     <section id="crop-values-section" class="hidden">
-      <p class="label uppercase mb-2">Crop Region (px)</p>
+      <p class="label uppercase mb-2" data-i18n="crop.region">Crop region (px)</p>
       <div class="grid grid-cols-4 gap-2">
         <div><p class="label mb-1">X</p><input id="crop-x" type="text" inputmode="numeric" class="input-field text-center" value="0" oninput="cropValuesChanged()"/></div>
         <div><p class="label mb-1">Y</p><input id="crop-y" type="text" inputmode="numeric" class="input-field text-center" value="0" oninput="cropValuesChanged()"/></div>
-        <div><p class="label mb-1">Width</p><input id="crop-w" type="text" inputmode="numeric" class="input-field text-center" value="1920" oninput="cropValuesChanged()"/></div>
-        <div><p class="label mb-1">Height</p><input id="crop-h" type="text" inputmode="numeric" class="input-field text-center" value="1080" oninput="cropValuesChanged()"/></div>
+        <div><p class="label mb-1" data-i18n="common.width">Width</p><input id="crop-w" type="text" inputmode="numeric" class="input-field text-center" value="1920" oninput="cropValuesChanged()"/></div>
+        <div><p class="label mb-1" data-i18n="common.height">Height</p><input id="crop-h" type="text" inputmode="numeric" class="input-field text-center" value="1080" oninput="cropValuesChanged()"/></div>
       </div>
       <div class="mt-3">
-        <p class="label uppercase mb-1">Scale After Crop</p>
+        <p class="label uppercase mb-1" data-i18n="crop.scaleAfter">Scale after crop</p>
         <div class="relative">
           <select id="crop-scale" class="select-field pr-8 text-sm" onchange="cropUpdate()">
-            <option value="">No scale</option>
+            <option value="" data-i18n="crop.noScale">No scaling</option>
             <option value="1920:1080">1080p</option>
             <option value="1280:720">720p</option>
             <option value="854:480">480p</option>
@@ -812,30 +821,30 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
     <!-- Command preview -->
     <section id="crop-cmd-section" class="hidden">
-      <p class="label uppercase mb-1">FFmpeg Command</p>
+      <p class="label uppercase mb-1" data-i18n="common.ffmpegCommand">FFmpeg command</p>
       <div id="crop-cmd" class="code-block text-xs">ffmpeg ...</div>
     </section>
 
     <button id="crop-start-btn" onclick="startCrop()" class="btn-primary h-14 text-base font-semibold w-full hidden">
       <span class="material-symbols-outlined fill-icon">crop</span>
-      Apply Crop
+      <span data-i18n="crop.apply">Apply crop</span>
     </button>
   </div>
 
   <!-- ─────────────── GIF ──────────────────────────────────────────── -->
   <div id="view-gif" class="view p-4 gap-4">
-    <h2 class="text-lg font-semibold text-primary">Video</h2>
+    <h2 class="text-lg font-semibold text-primary" data-i18n="nav.video">Video</h2>
     <section>
-      <p class="label uppercase mb-2">Operation</p>
+      <p class="label uppercase mb-2" data-i18n="op.heading">Operation</p>
       <div class="flex gap-2 flex-wrap">
         <button onclick="showView('convert')" data-vidop="convert" class="vidop-pill op-pill">
-          <span class="material-symbols-outlined text-base">sync</span>Convert
+          <span class="material-symbols-outlined text-base">sync</span><span data-i18n="op.convert">Convert</span>
         </button>
         <button onclick="showView('trim')" data-vidop="trim" class="vidop-pill op-pill">
-          <span class="material-symbols-outlined text-base">content_cut</span>Trim
+          <span class="material-symbols-outlined text-base">content_cut</span><span data-i18n="op.trim">Trim</span>
         </button>
         <button onclick="showView('crop')" data-vidop="crop" class="vidop-pill op-pill">
-          <span class="material-symbols-outlined text-base">crop</span>Crop
+          <span class="material-symbols-outlined text-base">crop</span><span data-i18n="op.crop">Crop</span>
         </button>
         <button onclick="showView('gif')" data-vidop="gif" class="vidop-pill op-pill active">
           <span class="material-symbols-outlined text-base">gif</span>GIF
@@ -845,11 +854,11 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
     <!-- Input -->
     <section>
-      <p class="label uppercase mb-1">Input File</p>
+      <p class="label uppercase mb-1" data-i18n="common.inputFile">Input file</p>
       <div id="gif-input-display" onclick="openFilePicker('gif-input','video',gifFilesChanged,true)"
            class="card-low rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-surface-container-highest transition-colors select-none">
         <span class="material-symbols-outlined text-on-surface-variant flex-shrink-0">video_file</span>
-        <span id="gif-input-name" class="text-sm text-on-surface-variant flex-1 truncate">選択なし</span>
+        <span id="gif-input-name" class="text-sm text-on-surface-variant flex-1 truncate" data-i18n="common.noSelection">No file selected</span>
         <span class="material-symbols-outlined text-on-surface-variant text-base flex-shrink-0">chevron_right</span>
       </div>
       <input id="gif-input" type="hidden"/>
@@ -858,12 +867,12 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <!-- Timing -->
     <section class="grid grid-cols-2 gap-3">
       <div>
-        <p class="label uppercase mb-1">開始時間</p>
-        <input id="gif-start" class="input-field font-mono" placeholder="先頭から" oninput="gifUpdate()"/>
+        <p class="label uppercase mb-1" data-i18n="gif.startTime">Start time</p>
+        <input id="gif-start" class="input-field font-mono" placeholder="From start" data-i18n-placeholder="gif.fromStart" oninput="gifUpdate()"/>
       </div>
       <div>
-        <p class="label uppercase mb-1">長さ (秒)</p>
-        <input id="gif-duration" class="input-field font-mono" placeholder="全体" oninput="gifUpdate()"/>
+        <p class="label uppercase mb-1" data-i18n="gif.duration">Duration (seconds)</p>
+        <input id="gif-duration" class="input-field font-mono" placeholder="Full length" data-i18n-placeholder="gif.fullLength" oninput="gifUpdate()"/>
       </div>
     </section>
 
@@ -880,10 +889,10 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
         <div class="flex justify-between text-xs text-on-surface-variant mt-1"><span>1</span><span>30</span></div>
       </div>
       <div>
-        <p class="label uppercase mb-1">幅 (px)</p>
+        <p class="label uppercase mb-1" data-i18n="common.widthPx">Width (px)</p>
         <div class="relative">
           <select id="gif-width" class="select-field pr-8" onchange="gifUpdate()">
-            <option value="0">オリジナル</option>
+            <option value="0" data-i18n="common.original">Original</option>
             <option value="160">160px</option>
             <option value="320">320px</option>
             <option value="480" selected>480px</option>
@@ -894,13 +903,13 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
         </div>
       </div>
       <div>
-        <p class="label uppercase mb-1">ループ</p>
+        <p class="label uppercase mb-1" data-i18n="gif.loop">Loop</p>
         <div class="relative">
           <select id="gif-loop" class="select-field pr-8" onchange="gifUpdate()">
-            <option value="0">無限ループ</option>
-            <option value="1">1回</option>
-            <option value="3">3回</option>
-            <option value="5">5回</option>
+            <option value="0" data-i18n="gif.loopForever">Loop forever</option>
+            <option value="1" data-i18n="gif.once">Once</option>
+            <option value="3" data-i18n="gif.times3">3 times</option>
+            <option value="5" data-i18n="gif.times5">5 times</option>
           </select>
           <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-base">arrow_drop_down</span>
         </div>
@@ -911,8 +920,8 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <section class="space-y-1">
       <div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
         <div>
-          <p class="text-sm text-on-surface">パレット最適化</p>
-          <p class="text-xs text-on-surface-variant">GIF の画質が上がります（処理に時間がかかります）</p>
+          <p class="text-sm text-on-surface" data-i18n="gif.palette">Palette optimization</p>
+          <p class="text-xs text-on-surface-variant" data-i18n="gif.paletteHint">Improves GIF quality (takes longer)</p>
         </div>
         <div class="toggle on" id="tog-gif-palette" onclick="toggleEl('tog-gif-palette'); gifUpdate()">
           <div class="toggle-thumb"></div>
@@ -922,26 +931,26 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
     <!-- Command preview -->
     <section>
-      <p class="label uppercase mb-1">FFmpeg Command</p>
+      <p class="label uppercase mb-1" data-i18n="common.ffmpegCommand">FFmpeg command</p>
       <div id="gif-cmd" class="code-block text-xs">ffmpeg ...</div>
     </section>
 
     <button onclick="startGif()" class="btn-primary h-14 text-base font-semibold w-full">
       <span class="material-symbols-outlined fill-icon">gif</span>
-      GIF に変換
+      <span data-i18n="gif.start">Convert to GIF</span>
     </button>
   </div>
 
   <!-- ─────────────── QUEUE ───────────────────────────────────────── -->
   <div id="view-queue" class="view p-4 gap-4">
     <div class="flex justify-between items-center">
-      <h2 class="text-lg font-semibold text-primary">Queue</h2>
-      <button onclick="clearCompleted()" class="text-xs text-primary">Clear Done</button>
+      <h2 class="text-lg font-semibold text-primary" data-i18n="nav.queue">Queue</h2>
+      <button onclick="clearCompleted()" class="text-xs text-primary" data-i18n="queue.clearDone">Clear completed</button>
     </div>
 
     <!-- Tool filter -->
     <div class="flex gap-2 flex-wrap">
-      <button onclick="setQueueFilter('all')"         id="qf-all"          class="qf-btn op-pill op-pill-sm active">All</button>
+      <button onclick="setQueueFilter('all')"         id="qf-all"          class="qf-btn op-pill op-pill-sm active" data-i18n="common.all">All</button>
       <button onclick="setQueueFilter('ffmpeg')"      id="qf-ffmpeg"       class="qf-btn op-pill op-pill-sm">ffmpeg</button>
       <button onclick="setQueueFilter('imagemagick')" id="qf-imagemagick"  class="qf-btn op-pill op-pill-sm">ImageMagick</button>
       <button onclick="setQueueFilter('yt-dlp')"      id="qf-yt-dlp"       class="qf-btn op-pill op-pill-sm">yt-dlp</button>
@@ -951,21 +960,21 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <div id="queue-sys" class="card-low p-3 grid grid-cols-4 gap-2 text-center text-xs">
       <div><p class="text-on-surface-variant">CPU</p><p id="q-cpu" class="font-mono text-primary font-semibold">--%</p></div>
       <div><p class="text-on-surface-variant">RAM</p><p id="q-mem" class="font-mono text-secondary font-semibold">--%</p></div>
-      <div><p class="text-on-surface-variant">Temp</p><p id="q-temp" class="font-mono text-on-surface">--</p></div>
-      <div><p class="text-on-surface-variant">Active</p><p id="q-active" class="font-mono text-on-surface font-semibold">0</p></div>
+      <div><p class="text-on-surface-variant" data-i18n="system.temp">Temp</p><p id="q-temp" class="font-mono text-on-surface">--</p></div>
+      <div><p class="text-on-surface-variant" data-i18n="system.active">Active</p><p id="q-active" class="font-mono text-on-surface font-semibold">0</p></div>
     </div>
 
     <div id="queue-list" class="space-y-3">
-      <p class="text-sm text-on-surface-variant text-center py-8">No jobs yet. Start a conversion, trim, or crop!</p>
+      <p class="text-sm text-on-surface-variant text-center py-8" data-i18n="queue.empty">No jobs yet</p>
     </div>
   </div>
 
   <!-- ─────────────── FILES ─────────────────────────────────────────── -->
   <div id="view-files" class="view p-4 gap-4">
     <div class="flex justify-between items-center">
-      <h2 class="text-lg font-semibold text-primary">Files</h2>
+      <h2 class="text-lg font-semibold text-primary" data-i18n="nav.files">Files</h2>
       <button onclick="refreshAllFiles()" class="text-xs text-on-surface-variant flex items-center gap-1 hover:text-on-surface transition-colors">
-        <span class="material-symbols-outlined text-base">refresh</span>Refresh
+        <span class="material-symbols-outlined text-base">refresh</span><span data-i18n="files.refresh">Refresh</span>
       </button>
     </div>
 
@@ -976,8 +985,8 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
          ondrop="handleDrop(event)">
       <input id="upload-input" type="file" accept="video/*,audio/*,image/*" multiple class="hidden" onchange="handleFileSelect(event)"/>
       <span class="material-symbols-outlined text-4xl text-on-surface-variant block mb-2">cloud_upload</span>
-      <p class="text-sm font-medium text-on-surface">Click or drag & drop files here</p>
-      <p class="text-xs text-on-surface-variant mt-1">MP4, MKV, MOV, AVI, WebM, etc.</p>
+      <p class="text-sm font-medium text-on-surface" data-i18n="files.dropHere">Click or drag and drop files here</p>
+      <p class="text-xs text-on-surface-variant mt-1" data-i18n="files.formats">MP4, MKV, MOV, AVI, WebM, etc.</p>
     </div>
 
     <!-- Upload progress list -->
@@ -985,34 +994,34 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
     <!-- Job output files -->
     <div>
-      <p class="label uppercase mb-2">Job Outputs</p>
+      <p class="label uppercase mb-2" data-i18n="files.jobOutputs">Job outputs</p>
       <div id="output-file-list" class="space-y-2">
-        <p class="text-sm text-on-surface-variant text-center py-2">No completed jobs yet</p>
+        <p class="text-sm text-on-surface-variant text-center py-2" data-i18n="files.noOutputs">No output files yet</p>
       </div>
     </div>
 
     <!-- Uploaded files -->
     <div>
-      <p class="label uppercase mb-2">Uploaded Files</p>
+      <p class="label uppercase mb-2" data-i18n="files.uploaded">Uploaded files</p>
       <div id="upload-file-list" class="space-y-2">
-        <p class="text-sm text-on-surface-variant text-center py-4">No uploaded files</p>
+        <p class="text-sm text-on-surface-variant text-center py-4" data-i18n="files.noUploads">No uploaded files</p>
       </div>
     </div>
   </div>
 
   <!-- ─────────────── IMAGE ────────────────────────────────────────── -->
   <div id="view-image" class="view p-4 gap-4">
-    <h2 class="text-lg font-semibold text-primary">Image Processing</h2>
+    <h2 class="text-lg font-semibold text-primary" data-i18n="image.title">Image processing</h2>
     <div id="image-install-banner" class="hidden card p-4 space-y-3" style="border-color:var(--c-error)">
       <div class="flex items-center gap-3">
         <span class="material-symbols-outlined text-error text-2xl">warning</span>
         <div>
-          <p class="text-sm font-semibold text-error">ImageMagick が必要です</p>
-          <p class="text-xs text-on-surface-variant mt-0.5">この機能を使うには ImageMagick をインストールしてください</p>
+          <p class="text-sm font-semibold text-error" data-i18n="install.required" data-i18n-tool="ImageMagick">ImageMagick is required</p>
+          <p class="text-xs text-on-surface-variant mt-0.5" data-i18n="install.hint" data-i18n-tool="ImageMagick">Install ImageMagick to use this feature</p>
         </div>
       </div>
       <div id="image-install-cmd" class="code-block text-xs"></div>
-      <button onclick="toggleAltInstall('image')" class="text-xs text-primary underline">他の環境のインストール方法</button>
+      <button onclick="toggleAltInstall('image')" class="text-xs text-primary underline" data-i18n="install.other">Install on other systems</button>
       <div id="image-install-alt" class="hidden code-block text-xs space-y-1">
         <div># Fedora / RHEL</div>
         <div>sudo dnf install imagemagick</div>
@@ -1026,22 +1035,22 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <div id="image-features" class="contents">
       <!-- Operation selector -->
       <section>
-        <p class="label uppercase mb-2">Operation</p>
+        <p class="label uppercase mb-2" data-i18n="op.heading">Operation</p>
         <div class="flex gap-2 flex-wrap">
-          <button onclick="setImageOp('resize')"   id="imgop-resize"   class="imgop-btn op-pill active">Resize</button>
-          <button onclick="setImageOp('convert')"  id="imgop-convert"  class="imgop-btn op-pill">Convert</button>
-          <button onclick="setImageOp('compress')" id="imgop-compress" class="imgop-btn op-pill">Compress</button>
-          <button onclick="setImageOp('crop')"     id="imgop-crop"     class="imgop-btn op-pill">Crop</button>
+          <button onclick="setImageOp('resize')"   id="imgop-resize"   class="imgop-btn op-pill active" data-i18n="op.resize">Resize</button>
+          <button onclick="setImageOp('convert')"  id="imgop-convert"  class="imgop-btn op-pill" data-i18n="op.convert">Convert</button>
+          <button onclick="setImageOp('compress')" id="imgop-compress" class="imgop-btn op-pill" data-i18n="op.compress">Compress</button>
+          <button onclick="setImageOp('crop')"     id="imgop-crop"     class="imgop-btn op-pill" data-i18n="op.crop">Crop</button>
         </div>
       </section>
 
       <!-- Input -->
       <section>
-        <p class="label uppercase mb-1">Input</p>
+        <p class="label uppercase mb-1" data-i18n="common.input">Input</p>
         <div id="img-input-display" onclick="openFilePicker('img-input','image',imgFilesChanged,true)"
              class="card-low rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-surface-container-highest transition-colors select-none">
           <span class="material-symbols-outlined text-on-surface-variant flex-shrink-0">image</span>
-          <span id="img-input-name" class="text-sm text-on-surface-variant flex-1 truncate">選択なし</span>
+          <span id="img-input-name" class="text-sm text-on-surface-variant flex-1 truncate" data-i18n="common.noSelection">No file selected</span>
           <span class="material-symbols-outlined text-on-surface-variant text-base flex-shrink-0">chevron_right</span>
         </div>
         <input id="img-input" type="hidden"/>
@@ -1051,16 +1060,16 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
       <section id="img-params-resize" class="card-low p-4 space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <p class="label uppercase mb-1">Width (px)</p>
+            <p class="label uppercase mb-1" data-i18n="common.widthPx">Width (px)</p>
             <input id="img-resize-w" type="text" inputmode="numeric" class="input-field" placeholder="1920" oninput="imgUpdate()"/>
           </div>
           <div>
-            <p class="label uppercase mb-1">Height (px)</p>
+            <p class="label uppercase mb-1" data-i18n="common.heightPx">Height (px)</p>
             <input id="img-resize-h" type="text" inputmode="numeric" class="input-field" placeholder="1080" oninput="imgUpdate()"/>
           </div>
         </div>
         <div class="flex items-center justify-between">
-          <p class="text-sm text-on-surface">アスペクト比を維持（縮小のみ）</p>
+          <p class="text-sm text-on-surface" data-i18n="image.keepAspect">Keep aspect ratio (shrink only)</p>
           <div class="toggle on" id="tog-img-aspect" onclick="toggleEl('tog-img-aspect'); imgUpdate()">
             <div class="toggle-thumb"></div>
           </div>
@@ -1069,7 +1078,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
       <section id="img-params-convert" class="hidden card-low p-4 space-y-3">
         <div>
-          <p class="label uppercase mb-1">出力フォーマット</p>
+          <p class="label uppercase mb-1" data-i18n="image.outputFormat">Output format</p>
           <select id="img-conv-fmt" class="select-field" onchange="imgUpdate()">
             <option value="jpg">JPEG</option>
             <option value="png">PNG</option>
@@ -1080,14 +1089,14 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
           </select>
         </div>
         <div>
-          <p class="label uppercase mb-1">Quality (JPEG/WebP)</p>
+          <p class="label uppercase mb-1" data-i18n="image.qualityLossy">Quality (JPEG/WebP)</p>
           <input id="img-conv-quality" type="range" min="1" max="100" value="85" class="w-full" oninput="document.getElementById('img-conv-qval').textContent=this.value; imgUpdate()" style="background:linear-gradient(to right,var(--c-primary) 85%,var(--c-surface-highest) 85%)"/>
           <div class="flex justify-between text-xs text-on-surface-variant mt-1">
-            <span>1 (lowest)</span><span id="img-conv-qval" class="text-primary font-mono">85</span><span>100 (best)</span>
+            <span data-i18n="image.qualityLowest">1 (lowest)</span><span id="img-conv-qval" class="text-primary font-mono">85</span><span data-i18n="image.qualityBest">100 (best)</span>
           </div>
         </div>
         <div class="flex items-center justify-between">
-          <p class="text-sm text-on-surface">メタデータを削除 (strip)</p>
+          <p class="text-sm text-on-surface" data-i18n="image.strip">Remove metadata (strip)</p>
           <div class="toggle off" id="tog-img-strip" onclick="toggleEl('tog-img-strip'); imgUpdate()">
             <div class="toggle-thumb"></div>
           </div>
@@ -1096,14 +1105,14 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
       <section id="img-params-compress" class="hidden card-low p-4 space-y-3">
         <div>
-          <p class="label uppercase mb-1">Quality</p>
+          <p class="label uppercase mb-1" data-i18n="image.quality">Quality</p>
           <input id="img-comp-quality" type="range" min="1" max="100" value="75" class="w-full" oninput="document.getElementById('img-comp-qval').textContent=this.value; imgUpdate()" style="background:linear-gradient(to right,var(--c-primary) 75%,var(--c-surface-highest) 75%)"/>
           <div class="flex justify-between text-xs text-on-surface-variant mt-1">
-            <span>1 (smallest)</span><span id="img-comp-qval" class="text-primary font-mono">75</span><span>100 (best)</span>
+            <span data-i18n="image.qualitySmallest">1 (smallest)</span><span id="img-comp-qval" class="text-primary font-mono">75</span><span data-i18n="image.qualityBest">100 (best)</span>
           </div>
         </div>
         <div class="flex items-center justify-between">
-          <p class="text-sm text-on-surface">メタデータを削除 (strip)</p>
+          <p class="text-sm text-on-surface" data-i18n="image.strip">Remove metadata (strip)</p>
           <div class="toggle on" id="tog-img-comp-strip" onclick="toggleEl('tog-img-comp-strip'); imgUpdate()">
             <div class="toggle-thumb"></div>
           </div>
@@ -1112,19 +1121,19 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
       <section id="img-params-crop" class="hidden card-low p-4 space-y-3">
         <div>
-          <p class="label uppercase mb-2">Aspect Ratio</p>
+          <p class="label uppercase mb-2" data-i18n="crop.aspect">Aspect ratio</p>
           <div class="flex gap-2 flex-wrap">
             <button onclick="setImgCropAspect(16,9)"  data-ar="16:9"  class="imgaspect-btn op-pill op-pill-sm">16:9</button>
             <button onclick="setImgCropAspect(9,16)"  data-ar="9:16"  class="imgaspect-btn op-pill op-pill-sm">9:16</button>
             <button onclick="setImgCropAspect(1,1)"   data-ar="1:1"   class="imgaspect-btn op-pill op-pill-sm">1:1</button>
             <button onclick="setImgCropAspect(4,3)"   data-ar="4:3"   class="imgaspect-btn op-pill op-pill-sm">4:3</button>
-            <button onclick="setImgCropAspect(0,0)"   data-ar="free"  class="imgaspect-btn op-pill op-pill-sm active">Free</button>
+            <button onclick="setImgCropAspect(0,0)"   data-ar="free"  class="imgaspect-btn op-pill op-pill-sm active" data-i18n="crop.free">Free</button>
           </div>
         </div>
         <div id="img-crop-canvas-section" class="hidden">
           <div class="flex justify-center">
             <div class="crop-canvas-wrap" id="img-crop-wrap">
-              <img id="img-crop-thumb" alt="Preview"/>
+              <img id="img-crop-thumb" alt="Preview" data-i18n-alt="common.preview"/>
               <div class="crop-ov" id="img-ov-top"></div>
               <div class="crop-ov" id="img-ov-bottom"></div>
               <div class="crop-ov" id="img-ov-left"></div>
@@ -1141,13 +1150,13 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
               </div>
             </div>
           </div>
-          <p class="text-center text-xs text-on-surface-variant mt-2">Drag to reposition · Drag handles to resize</p>
+          <p class="text-center text-xs text-on-surface-variant mt-2" data-i18n="crop.dragHint">Drag to reposition · Drag handles to resize</p>
         </div>
         <div class="grid grid-cols-4 gap-2">
           <div><p class="label mb-1">X</p><input id="img-crop-x" type="text" inputmode="numeric" class="input-field text-center" value="0" oninput="imgCropValuesChanged()"/></div>
           <div><p class="label mb-1">Y</p><input id="img-crop-y" type="text" inputmode="numeric" class="input-field text-center" value="0" oninput="imgCropValuesChanged()"/></div>
-          <div><p class="label mb-1">Width</p><input id="img-crop-w" type="text" inputmode="numeric" class="input-field text-center" value="" oninput="imgCropValuesChanged()"/></div>
-          <div><p class="label mb-1">Height</p><input id="img-crop-h" type="text" inputmode="numeric" class="input-field text-center" value="" oninput="imgCropValuesChanged()"/></div>
+          <div><p class="label mb-1" data-i18n="common.width">Width</p><input id="img-crop-w" type="text" inputmode="numeric" class="input-field text-center" value="" oninput="imgCropValuesChanged()"/></div>
+          <div><p class="label mb-1" data-i18n="common.height">Height</p><input id="img-crop-h" type="text" inputmode="numeric" class="input-field text-center" value="" oninput="imgCropValuesChanged()"/></div>
         </div>
       </section>
 
@@ -1159,30 +1168,30 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
       <!-- Command preview -->
       <section>
-        <p class="label uppercase mb-1">Command</p>
+        <p class="label uppercase mb-1" data-i18n="common.command">Command</p>
         <div id="img-cmd" class="code-block text-xs">convert ...</div>
       </section>
 
       <button onclick="startImageJob()" class="btn-primary h-14 text-base font-semibold w-full">
         <span class="material-symbols-outlined fill-icon">image</span>
-        <span id="img-start-label">Start</span>
+        <span id="img-start-label" data-i18n="image.start">Start</span>
       </button>
     </div>
   </div>
 
   <!-- ─────────────── DOWNLOAD ──────────────────────────────────────── -->
   <div id="view-download" class="view p-4 gap-4">
-    <h2 class="text-lg font-semibold text-primary">Download</h2>
+    <h2 class="text-lg font-semibold text-primary" data-i18n="nav.download">Download</h2>
     <div id="download-install-banner" class="hidden card p-4 space-y-3" style="border-color:var(--c-error)">
       <div class="flex items-center gap-3">
         <span class="material-symbols-outlined text-error text-2xl">warning</span>
         <div>
-          <p class="text-sm font-semibold text-error">yt-dlp が必要です</p>
-          <p class="text-xs text-on-surface-variant mt-0.5">この機能を使うには yt-dlp をインストールしてください</p>
+          <p class="text-sm font-semibold text-error" data-i18n="install.required" data-i18n-tool="yt-dlp">yt-dlp is required</p>
+          <p class="text-xs text-on-surface-variant mt-0.5" data-i18n="install.hint" data-i18n-tool="yt-dlp">Install yt-dlp to use this feature</p>
         </div>
       </div>
       <div id="download-install-cmd" class="code-block text-xs"></div>
-      <button onclick="toggleAltInstall('download')" class="text-xs text-primary underline">他の環境のインストール方法</button>
+      <button onclick="toggleAltInstall('download')" class="text-xs text-primary underline" data-i18n="install.other">Install on other systems</button>
       <div id="download-install-alt" class="hidden code-block text-xs space-y-1">
         <div># Fedora / RHEL</div>
         <div>sudo dnf install yt-dlp</div>
@@ -1190,7 +1199,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
         <div>sudo apt install yt-dlp</div>
         <div style="margin-top:8px"># macOS (Homebrew)</div>
         <div>brew install yt-dlp</div>
-        <div style="margin-top:8px"># pip (any OS)</div>
+        <div style="margin-top:8px"># pip</div>
         <div>pip install yt-dlp</div>
       </div>
     </div>
@@ -1210,7 +1219,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
           <div class="flex items-center gap-3 flex-wrap">
             <span id="dl-preview-uploader" class="text-xs text-on-surface-variant"></span>
             <span id="dl-preview-duration" class="text-xs font-mono text-primary"></span>
-            <span id="dl-preview-playlist" class="hidden chip" style="background:var(--c-secondary-cont);color:var(--c-on-secondary-cont)">playlist</span>
+            <span id="dl-preview-playlist" class="hidden chip" style="background:var(--c-secondary-cont);color:var(--c-on-secondary-cont)" data-i18n="download.playlistChip">Playlist</span>
           </div>
         </div>
       </div>
@@ -1218,30 +1227,30 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
       <!-- Format / Quality -->
       <section class="space-y-3">
         <div class="flex items-center justify-between">
-          <p class="label uppercase">Format</p>
+          <p class="label uppercase" data-i18n="download.format">Format</p>
           <div id="dl-fetch-status" class="flex items-center gap-1.5 text-xs text-on-surface-variant"></div>
         </div>
 
         <!-- Filter dropdowns (populated dynamically after URL fetch) -->
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <p class="label uppercase mb-1" style="font-size:10px">解像度</p>
+            <p class="label uppercase mb-1" style="font-size:10px" data-i18n="download.resolution">Resolution</p>
             <select id="dl-filter-res" class="select-field" style="padding:7px 10px;font-size:12px" onchange="_applyFormatFilters()">
-              <option value="">すべて</option>
+              <option value="" data-i18n="common.all">All</option>
             </select>
           </div>
           <div>
-            <p class="label uppercase mb-1" style="font-size:10px">拡張子</p>
+            <p class="label uppercase mb-1" style="font-size:10px" data-i18n="download.ext">Extension</p>
             <select id="dl-filter-ext" class="select-field" style="padding:7px 10px;font-size:12px" onchange="_applyFormatFilters()">
-              <option value="">すべて</option>
+              <option value="" data-i18n="common.all">All</option>
             </select>
           </div>
           <div>
-            <p class="label uppercase mb-1" style="font-size:10px">種別</p>
+            <p class="label uppercase mb-1" style="font-size:10px" data-i18n="download.type">Type</p>
             <select id="dl-filter-type" class="select-field" style="padding:7px 10px;font-size:12px" onchange="_applyFormatFilters()">
-              <option value="">すべて</option>
-              <option value="video">映像あり</option>
-              <option value="audio">音声のみ</option>
+              <option value="" data-i18n="common.all">All</option>
+              <option value="video" data-i18n="download.hasVideo">With video</option>
+              <option value="audio" data-i18n="download.audioOnly">Audio only</option>
             </select>
           </div>
         </div>
@@ -1255,9 +1264,9 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
         <div id="dl-fmt-badge" class="hidden items-center gap-2 p-2.5 rounded-xl"
              style="background:var(--c-success-bg);border:1px solid var(--c-success-bd)">
           <span class="material-symbols-outlined text-sm fill-icon" style="color:var(--c-success)">check_circle</span>
-          <span class="text-xs font-medium" style="color:var(--c-success)">選択中:</span>
+          <span class="text-xs font-medium" style="color:var(--c-success)" data-i18n="download.selected">Selected:</span>
           <span id="dl-fmt-badge-id" class="text-xs font-mono" style="color:var(--c-success)"></span>
-          <button onclick="clearFormatId()" class="ml-auto text-xs underline" style="color:var(--c-success)">クリア</button>
+          <button onclick="clearFormatId()" class="ml-auto text-xs underline" style="color:var(--c-success)" data-i18n="download.clear">Clear</button>
         </div>
 
         <input id="dl-format-id" type="hidden" value=""/>
@@ -1267,7 +1276,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
       <section class="space-y-1">
         <div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
           <div>
-            <p class="text-sm text-on-surface">字幕をダウンロード</p>
+            <p class="text-sm text-on-surface" data-i18n="download.subtitles">Download subtitles</p>
             <p class="text-xs text-on-surface-variant">--write-subs --write-auto-subs</p>
           </div>
           <div class="toggle off" id="tog-dl-subs" onclick="toggleEl('tog-dl-subs'); dlUpdate()">
@@ -1276,8 +1285,8 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
         </div>
         <div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container transition-colors">
           <div>
-            <p class="text-sm text-on-surface">プレイリスト全体</p>
-            <p class="text-xs text-on-surface-variant">オフのときは最初の1件だけダウンロードします</p>
+            <p class="text-sm text-on-surface" data-i18n="download.playlist">Entire playlist</p>
+            <p class="text-xs text-on-surface-variant" data-i18n="download.playlistHint">When off, only the first video is downloaded</p>
           </div>
           <div class="toggle off" id="tog-dl-playlist" onclick="toggleEl('tog-dl-playlist'); dlUpdate()">
             <div class="toggle-thumb"></div>
@@ -1292,9 +1301,9 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
       <!-- Cookies -->
       <section>
-        <div class="flex items-center justify-between mb-1">
-          <p class="label uppercase">Cookie ファイル (任意)</p>
-          <span class="text-xs text-on-surface-variant">ログインが必要なサイトで使います</span>
+        <div class="flex flex-wrap items-center justify-between gap-x-3 mb-1">
+          <p class="label uppercase" data-i18n="download.cookies">Cookie file (optional)</p>
+          <span class="text-xs text-on-surface-variant" data-i18n="download.cookiesHint">For sites that require sign-in</span>
         </div>
         <div class="flex gap-2">
           <input id="dl-cookies" class="input-field flex-1 text-sm" placeholder="/path/to/cookies.txt" oninput="dlUpdate()"/>
@@ -1306,43 +1315,51 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
       <!-- Command preview -->
       <section>
-        <p class="label uppercase mb-1">Command</p>
+        <p class="label uppercase mb-1" data-i18n="common.command">Command</p>
         <div id="dl-cmd" class="code-block text-xs">yt-dlp ...</div>
       </section>
 
       <button onclick="startDownload()" class="btn-primary h-14 text-base font-semibold w-full">
         <span class="material-symbols-outlined fill-icon">download</span>
-        Start Download
+        <span data-i18n="download.start">Start download</span>
       </button>
     </div>
   </div>
 
   <!-- ─────────────── SETTINGS ────────────────────────────────────── -->
   <div id="view-settings" class="view p-4 gap-4">
-    <h2 class="text-lg font-semibold text-primary">Settings</h2>
+    <h2 class="text-lg font-semibold text-primary" data-i18n="nav.settings">Settings</h2>
     <div class="card-low p-4">
-      <p class="label uppercase mb-3">テーマ</p>
+      <p class="label uppercase mb-3" data-i18n="settings.theme">Theme</p>
       <div class="flex gap-2">
         <button id="theme-btn-system" onclick="setTheme('system')" class="btn-secondary flex-1 h-10 text-sm gap-1">
           <span class="material-symbols-outlined text-base">brightness_auto</span>
-          システム
+          <span data-i18n="settings.themeSystem">System</span>
         </button>
         <button id="theme-btn-light" onclick="setTheme('light')" class="btn-secondary flex-1 h-10 text-sm gap-1">
           <span class="material-symbols-outlined text-base">light_mode</span>
-          ライト
+          <span data-i18n="settings.themeLight">Light</span>
         </button>
         <button id="theme-btn-dark" onclick="setTheme('dark')" class="btn-secondary flex-1 h-10 text-sm gap-1">
           <span class="material-symbols-outlined text-base">dark_mode</span>
-          ダーク
+          <span data-i18n="settings.themeDark">Dark</span>
         </button>
       </div>
     </div>
+    <div class="card-low p-4">
+      <p class="label uppercase mb-3" data-i18n="settings.language">Language</p>
+      <div class="flex gap-2">
+        <button id="lang-btn-auto" onclick="setLanguage('auto')" class="btn-secondary flex-1 h-10 text-sm" data-i18n="settings.languageAuto">Auto</button>
+        <button id="lang-btn-ja" onclick="setLanguage('ja')" class="btn-secondary flex-1 h-10 text-sm" lang="ja">日本語</button>
+        <button id="lang-btn-en" onclick="setLanguage('en')" class="btn-secondary flex-1 h-10 text-sm" lang="en">English</button>
+      </div>
+    </div>
     <div class="card-low p-4 space-y-2">
-      <p class="text-sm text-on-surface-variant">MediaForge v2.0 · Running on Linux</p>
+      <p class="text-sm text-on-surface-variant" data-i18n="settings.about">MediaForge v2.0 · Running on Linux</p>
       <div id="tool-status-list" class="space-y-1 mt-2"></div>
     </div>
     <div class="card-low p-4">
-      <p class="label uppercase mb-1 text-on-surface-variant">出力先</p>
+      <p class="label uppercase mb-1 text-on-surface-variant" data-i18n="settings.outputLocation">Output location</p>
       <p id="settings-outdir-info" class="text-sm text-on-surface font-mono"></p>
     </div>
   </div>
@@ -1353,27 +1370,27 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 <nav class="lg:hidden fixed bottom-0 w-full z-50 bg-surface-container border-t border-outline-variant flex justify-around items-center h-16 px-1">
   <div class="nav-item active" id="nav-dashboard" onclick="showView('dashboard')">
     <span class="material-symbols-outlined fill-icon">dashboard</span>
-    <span style="font-size:10px;margin-top:2px">Home</span>
+    <span style="font-size:10px;margin-top:2px" data-i18n="nav.home">Home</span>
   </div>
   <div class="nav-item" id="nav-convert" onclick="showView('convert')">
     <span class="material-symbols-outlined">sync</span>
-    <span style="font-size:10px;margin-top:2px">Video</span>
+    <span style="font-size:10px;margin-top:2px" data-i18n="nav.video">Video</span>
   </div>
   <div class="nav-item" id="nav-image" onclick="showView('image')">
     <span class="material-symbols-outlined">image</span>
-    <span style="font-size:10px;margin-top:2px">Image</span>
+    <span style="font-size:10px;margin-top:2px" data-i18n="nav.image">Image</span>
   </div>
   <div class="nav-item" id="nav-download" onclick="showView('download')">
     <span class="material-symbols-outlined">download</span>
-    <span style="font-size:10px;margin-top:2px">Download</span>
+    <span style="font-size:10px;margin-top:2px" data-i18n="nav.download">Download</span>
   </div>
   <div class="nav-item" id="nav-files" onclick="showView('files')">
     <span class="material-symbols-outlined">folder</span>
-    <span style="font-size:10px;margin-top:2px">Files</span>
+    <span style="font-size:10px;margin-top:2px" data-i18n="nav.files">Files</span>
   </div>
   <div class="nav-item" id="nav-queue" onclick="showView('queue')">
     <span class="material-symbols-outlined">queue</span>
-    <span style="font-size:10px;margin-top:2px">Queue</span>
+    <span style="font-size:10px;margin-top:2px" data-i18n="nav.queue">Queue</span>
   </div>
 </nav>
 
@@ -1382,7 +1399,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
   <div class="modal-box">
     <div class="flex items-center justify-between p-4 border-b border-outline-variant">
       <div>
-        <p class="text-sm font-semibold text-on-surface">Select File</p>
+        <p class="text-sm font-semibold text-on-surface" data-i18n="browser.title">Select file</p>
         <p id="browser-path-display" class="text-xs text-on-surface-variant font-mono mt-0.5 truncate max-w-xs">...</p>
       </div>
       <button onclick="closeBrowser()" class="text-on-surface-variant hover:text-on-surface">
@@ -1391,8 +1408,8 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     </div>
     <div id="browser-list" class="overflow-y-auto flex-1 p-2"></div>
     <div class="p-3 border-t border-outline-variant flex gap-2">
-      <input id="browser-manual" class="input-field flex-1 text-sm" placeholder="or type path manually..."/>
-      <button onclick="browserConfirmManual()" class="btn-primary px-4 h-9 text-sm">OK</button>
+      <input id="browser-manual" class="input-field flex-1 text-sm" placeholder="Or enter a path" data-i18n-placeholder="browser.manualPath"/>
+      <button onclick="browserConfirmManual()" class="btn-primary px-4 h-9 text-sm" data-i18n="common.ok">OK</button>
     </div>
   </div>
 </div>
@@ -1401,7 +1418,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 <div id="log-modal" class="modal-overlay hidden" onclick="closeLogIfOutside(event)">
   <div class="modal-box">
     <div class="flex items-center justify-between p-4 border-b border-outline-variant">
-      <p class="text-sm font-semibold text-on-surface" id="log-modal-title">Job Log</p>
+      <p class="text-sm font-semibold text-on-surface" id="log-modal-title" data-i18n="log.title">Job log</p>
       <button onclick="closeLog()" class="text-on-surface-variant hover:text-on-surface">
         <span class="material-symbols-outlined">close</span>
       </button>
@@ -1424,6 +1441,59 @@ const state = {
   imgcrop: { imgW: 0, imgH: 0, previewW: 0, previewH: 0, box: { x: 0, y: 0, w: 100, h: 100 }, aspect: 0 },
   convFiles: [], trimFiles: [], cropFiles: [], imgFiles: [],
 };
+
+// ══════════════════════════════════════════════════════════════════ i18n helpers
+function setCountText(el, key, count) {
+  el.removeAttribute('data-i18n');
+  el.dataset.countKey = key;
+  el.dataset.count = count;
+  el.textContent = t(key, { count });
+}
+function statusLabel(status) { return I18N.has('status.' + status) ? t('status.' + status) : status; }
+function jobTypeLabel(type) { return I18N.has('jobType.' + type) ? t('jobType.' + type) : type; }
+// API のエラー: code があれば訳し、無ければサーバーの文をそのまま出す
+function apiError(err) {
+  if (err?.code && I18N.has('error.' + err.code)) return t('error.' + err.code, err.params || {});
+  if (typeof err?.detail === 'string') return err.detail;
+  return err?.detail ? JSON.stringify(err.detail) : t('common.error');
+}
+function jobErrorText(job) {
+  return job.exit_code != null ? t('queue.exitCode', { code: job.exit_code }) : job.error;
+}
+function _showTrimRange(dur) {
+  const el = document.getElementById('trim-selected-dur');
+  el.removeAttribute('data-i18n');
+  el.textContent = t('trim.selected', { duration: fmtTime(dur) });
+}
+
+function setLanguage(value) {
+  I18N.set(value);
+  refreshLanguage();
+}
+// 読み込み直さずに言語を切り替える（選んだファイルや入力はそのまま）
+function refreshLanguage() {
+  I18N.apply();
+  document.querySelectorAll('[data-count-key]').forEach(el => { el.textContent = t(el.dataset.countKey, { count: Number(el.dataset.count) }); });
+  if (state.trim.duration > 0) trimUpdate();
+  if (_lastFetchedFormats) { _populateFilterDropdowns(_lastFetchedFormats); _buildAndRenderFormats(_lastFetchedFormats); }
+  applyCapabilities();
+  refreshQueue();
+  refreshOutputFiles();
+  refreshUploads();
+  _updateLangButtons();
+}
+function _updateLangButtons() {
+  const current = I18N.setting();
+  ['auto', 'ja', 'en'].forEach(v => {
+    const btn = document.getElementById('lang-btn-' + v);
+    if (!btn) return;
+    const on = v === current;
+    btn.style.background = on ? 'var(--c-primary)' : 'transparent';
+    btn.style.color = on ? 'var(--c-on-primary)' : 'var(--c-on-surface-muted)';
+    btn.style.boxShadow = on ? 'none' : 'inset 0 0 0 1px var(--c-outline-var)';
+    btn.setAttribute('aria-pressed', String(on));
+  });
+}
 
 // ══════════════════════════════════════════════════════════════════ Navigation
 function showView(name) {
@@ -1494,10 +1564,11 @@ async function browserNavigate(path) {
   document.getElementById('browser-path-display').textContent = path;
   document.getElementById('browser-manual').value = '';
   const list = document.getElementById('browser-list');
-  list.innerHTML = '<p class="text-xs text-on-surface-variant p-4">Loading...</p>';
+  list.innerHTML = `<p class="text-xs text-on-surface-variant p-4">${t('common.loading')}</p>`;
   try {
     const r = await fetch('/api/browse?path=' + encodeURIComponent(path));
     const d = await r.json();
+    if (!r.ok) throw new Error(apiError(d));
     list.innerHTML = '';
 
     if (d.parent) {
@@ -1512,7 +1583,7 @@ async function browserNavigate(path) {
       const selHere = document.createElement('div');
       selHere.className = 'file-row';
       selHere.style.background = 'var(--c-secondary-cont)';
-      selHere.innerHTML = '<span class="material-symbols-outlined text-secondary text-lg">check_circle</span><span class="text-sm text-secondary font-medium">Select this directory</span>';
+      selHere.innerHTML = `<span class="material-symbols-outlined text-secondary text-lg">check_circle</span><span class="text-sm text-secondary font-medium">${t('browser.selectDir')}</span>`;
       selHere.onclick = () => { browserSelect(path + '/'); };
       list.appendChild(selHere);
     }
@@ -1533,7 +1604,7 @@ async function browserNavigate(path) {
       list.appendChild(row);
     }
   } catch(e) {
-    list.innerHTML = '<p class="text-xs text-error p-4">Error: ' + e.message + '</p>';
+    list.innerHTML = '<p class="text-xs text-error p-4">' + _escHtml(t('common.errorWithMessage', { message: e.message })) + '</p>';
   }
 }
 
@@ -1668,7 +1739,7 @@ function convUpdate() {
 
 async function startConvert() {
   const files = state.convFiles;
-  if (!files.length) { alert('Input path is required'); return; }
+  if (!files.length) { alert(t('picker.inputRequired')); return; }
   const vcodec = document.getElementById('conv-vcodec').value;
   const acodec = document.getElementById('conv-acodec').value;
   const res = document.getElementById('conv-res').value;
@@ -1728,7 +1799,7 @@ async function trimInputChanged() {
         state.trim.endSec = dur;
         document.getElementById('trim-end').value = secsToHMS(dur);
         document.getElementById('trim-total').textContent = secsToHMS(dur);
-        document.getElementById('trim-selected-dur').textContent = fmtTime(dur) + ' selected';
+        _showTrimRange(dur);
         generateWaveform();
         updateTrimSelection();
       }
@@ -1780,7 +1851,7 @@ function trimUpdate() {
   state.trim.startSec = hmsToSecs(startVal);
   state.trim.endSec = endVal ? hmsToSecs(endVal) : state.trim.duration;
   const dur = state.trim.endSec - state.trim.startSec;
-  if (dur > 0) document.getElementById('trim-selected-dur').textContent = fmtTime(dur) + ' selected';
+  if (dur > 0) _showTrimRange(dur);
   updateTrimSelection();
 
   const inp = document.getElementById('trim-input').value.trim() || 'input.mp4';
@@ -1883,7 +1954,7 @@ function generateWaveform() {
 
 async function startTrim() {
   const files = state.trimFiles;
-  if (!files.length) { alert('Input path is required'); return; }
+  if (!files.length) { alert(t('picker.inputRequired')); return; }
   const accurate = document.getElementById('tog-accurate').classList.contains('on');
   const params = {
     start: document.getElementById('trim-start').value || '0',
@@ -2039,7 +2110,7 @@ function cropUpdate() {
 
 async function startCrop() {
   const files = state.cropFiles;
-  if (!files.length) { alert('Input path is required'); return; }
+  if (!files.length) { alert(t('picker.inputRequired')); return; }
   const params = {
     x: parseInt(document.getElementById('crop-x').value) || 0,
     y: parseInt(document.getElementById('crop-y').value) || 0,
@@ -2166,14 +2237,14 @@ async function createJob(type, input_path, output_path, params) {
     });
     if (!r.ok) {
       const err = await r.json();
-      alert('Error: ' + (err.detail || JSON.stringify(err)));
+      alert(t('common.errorWithMessage', { message: apiError(err) }));
       return null;
     }
     const job = await r.json();
     refreshQueue();
     return job;
   } catch(e) {
-    alert('Error: ' + e.message);
+    alert(t('common.errorWithMessage', { message: e.message }));
     return null;
   }
 }
@@ -2199,7 +2270,7 @@ function renderQueue(jobs) {
   const list = document.getElementById('queue-list');
   const filtered = queueFilter === 'all' ? jobs : jobs.filter(j => j.tool === queueFilter);
   if (!filtered.length) {
-    list.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">No jobs yet.</p>';
+    list.innerHTML = `<p class="text-sm text-on-surface-variant text-center py-8">${t('queue.empty')}</p>`;
     return;
   }
   list.innerHTML = '';
@@ -2212,7 +2283,7 @@ function renderDashRecent(jobs) {
   const el = document.getElementById('dash-recent');
   const recent = jobs.slice(0, 5);
   if (!recent.length) {
-    el.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-4">No jobs yet</p>';
+    el.innerHTML = `<p class="text-sm text-on-surface-variant text-center py-4">${t('queue.empty')}</p>`;
     return;
   }
   el.innerHTML = '';
@@ -2225,7 +2296,7 @@ function renderDashRecent(jobs) {
       <span class="material-symbols-outlined ${statusColor} text-xl ${job.status === 'running' ? 'fill-icon' : ''}">${statusIcon}</span>
       <div class="flex-1 min-w-0">
         <p class="text-sm font-medium text-on-surface truncate">${job.input_path.split('/').pop()}</p>
-        <p class="text-xs text-on-surface-variant font-mono">${job.type} · ${job.status}${job.progress ? ' · ' + job.progress + '%' : ''}</p>
+        <p class="text-xs text-on-surface-variant font-mono">${jobTypeLabel(job.type)} · ${statusLabel(job.status)}${job.progress ? ' · ' + job.progress + '%' : ''}</p>
       </div>`;
     el.appendChild(div);
   }
@@ -2255,11 +2326,11 @@ function buildJobCard(job) {
     <div class="flex items-start justify-between gap-2">
       <div class="flex-1 min-w-0">
         <p class="text-sm font-semibold text-on-surface truncate">${displayName}</p>
-        <p class="text-xs text-on-surface-variant font-mono uppercase mt-0.5">${job.type}</p>
+        <p class="text-xs text-on-surface-variant font-mono uppercase mt-0.5">${jobTypeLabel(job.type)}</p>
       </div>
       <div class="flex items-center gap-1 flex-shrink-0">
         <span class="material-symbols-outlined text-xl ${job.status === 'running' ? 'fill-icon' : ''}" style="color:${statusColor}">${statusIcon}</span>
-        <span class="text-xs font-mono" style="color:${statusColor}">${job.status}</span>
+        <span class="text-xs font-mono" style="color:${statusColor}">${statusLabel(job.status)}</span>
       </div>
     </div>
     ${isActive ? `
@@ -2271,23 +2342,23 @@ function buildJobCard(job) {
       <div class="progress-bar"><div class="progress-bar-fill" style="width:${job.progress}%"></div></div>
     </div>` : ''}
     ${job.status === 'error' && job.error ? `
-    <p class="text-xs text-error font-mono truncate">${job.error}</p>` : ''}
+    <p class="text-xs text-error font-mono truncate">${jobErrorText(job)}</p>` : ''}
     <div class="flex gap-2 pt-1 border-t border-outline-variant">
       <button onclick="showLog('${job.id}')" class="btn-secondary px-3 h-8 text-xs flex-1">
-        <span class="material-symbols-outlined text-sm">terminal</span>Log
+        <span class="material-symbols-outlined text-sm">terminal</span>${t('queue.log')}
       </button>
       ${job.status === 'done' && job.tool !== 'yt-dlp' ? `<a href="/api/download?path=${encodeURIComponent(job.output_path)}" download class="btn-secondary px-3 h-8 text-xs flex items-center gap-1" style="background:var(--c-teal-btn);color:var(--c-teal-text);text-decoration:none;border-radius:8px">
-        <span class="material-symbols-outlined text-sm">download</span>Download
+        <span class="material-symbols-outlined text-sm">download</span>${t('common.download')}
       </a>` : ''}
       ${isActive ? `<button onclick="cancelJob('${job.id}')" class="h-8 px-3 rounded-lg text-xs flex items-center gap-1 text-error hover:bg-error-container/20 transition-colors">
-        <span class="material-symbols-outlined text-sm">cancel</span>Cancel
+        <span class="material-symbols-outlined text-sm">cancel</span>${t('common.cancel')}
       </button>` : ''}
     </div>`;
   return card;
 }
 
 async function cancelJob(id) {
-  if (!confirm('Cancel this job?')) return;
+  if (!confirm(t('queue.confirmCancel'))) return;
   await fetch('/api/jobs/' + id, { method: 'DELETE' });
   refreshQueue();
 }
@@ -2307,7 +2378,9 @@ function clearCompleted() {
 let logEventSource = null;
 async function showLog(jobId) {
   document.getElementById('log-modal').classList.remove('hidden');
-  document.getElementById('log-modal-title').textContent = 'Job ' + jobId;
+  const title = document.getElementById('log-modal-title');
+  title.removeAttribute('data-i18n');
+  title.textContent = t('log.titleWithId', { id: jobId });
   if (logEventSource) { logEventSource.close(); logEventSource = null; }
   const r = await fetch('/api/jobs/' + jobId);
   const job = await r.json();
@@ -2346,10 +2419,11 @@ function autoSuggestOutput(inputId, outputId, suffix = '') {
 }
 
 function formatSize(bytes) {
-  if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-  if (bytes < 1024 * 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
-  return (bytes / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+  const num = (v, digits) => v.toLocaleString(I18N.locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  if (bytes < 1024) return num(bytes, 0) + ' B';
+  if (bytes < 1024 * 1024) return num(bytes / 1024, 1) + ' KB';
+  if (bytes < 1024 * 1024 * 1024) return num(bytes / 1024 / 1024, 1) + ' MB';
+  return num(bytes / 1024 / 1024 / 1024, 2) + ' GB';
 }
 
 function fmtTime(secs) {
@@ -2430,13 +2504,13 @@ function uploadFile(file, targetFieldId, callback, progressContainerId) {
         refreshUploads();
         resolve(data);
       } else {
-        if (progressPct) progressPct.textContent = 'Error';
+        if (progressPct) progressPct.textContent = t('common.error');
         reject(new Error('Upload failed: ' + xhr.status));
       }
     };
 
     xhr.onerror = () => {
-      if (progressPct) progressPct.textContent = 'Error';
+      if (progressPct) progressPct.textContent = t('common.error');
       reject(new Error('Network error'));
     };
 
@@ -2500,18 +2574,18 @@ function uploadFileToList(file) {
   xhr.onload = () => {
     const pctEl = document.getElementById(id + '-pct');
     if (xhr.status === 200) {
-      if (pctEl) pctEl.textContent = '✓ Done';
+      if (pctEl) pctEl.textContent = t('files.uploadDone');
       setTimeout(() => { item.remove(); }, 3000);
       refreshUploads();
     } else {
-      if (pctEl) pctEl.textContent = '✗ Error';
+      if (pctEl) pctEl.textContent = t('files.uploadError');
       item.style.borderColor = 'var(--c-error)';
     }
   };
 
   xhr.onerror = () => {
     const pctEl = document.getElementById(id + '-pct');
-    if (pctEl) pctEl.textContent = '✗ Error';
+    if (pctEl) pctEl.textContent = t('files.uploadError');
   };
 
   xhr.open('POST', '/api/upload');
@@ -2535,7 +2609,7 @@ function renderOutputFileList(files) {
   const el = document.getElementById('output-file-list');
   if (!el) return;
   if (!files.length) {
-    el.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-2">No completed jobs yet</p>';
+    el.innerHTML = `<p class="text-sm text-on-surface-variant text-center py-2">${t('files.noOutputs')}</p>`;
     return;
   }
   el.innerHTML = '';
@@ -2559,23 +2633,23 @@ function renderOutputFileList(files) {
         </div>
       </div>
       <div class="flex gap-2 flex-shrink-0">
-        <button onclick="openFileInfo('${encodeURIComponent(f.path)}')" title="ファイル情報"
+        <button onclick="openFileInfo('${encodeURIComponent(f.path)}')" title="${t('files.info')}"
                 class="btn-secondary px-2 h-8 text-xs">
           <span class="material-symbols-outlined text-sm">info</span>
         </button>
         <button onclick="openPreview('${encodeURIComponent(f.path)}','${encodeURIComponent(f.name)}',${f.is_video},${f.is_image})"
-                title="プレビュー" class="btn-secondary px-2 h-8 text-xs">
+                title="${t('common.preview')}" class="btn-secondary px-2 h-8 text-xs">
           <span class="material-symbols-outlined text-sm">visibility</span>
         </button>
-        <button onclick="useOutputFile('${f.path}',${f.is_image})" title="Use as input"
+        <button onclick="useOutputFile('${f.path}',${f.is_image})" title="${t('files.useAsInput')}"
                 class="btn-secondary px-2 h-8 text-xs">
           <span class="material-symbols-outlined text-sm">input</span>
         </button>
-        <a href="/api/download?path=${encodeURIComponent(f.path)}" download
+        <a href="/api/download?path=${encodeURIComponent(f.path)}" download title="${t('common.download')}"
            class="btn-secondary px-2 h-8 text-xs flex items-center gap-1" style="background:var(--c-teal-btn);color:var(--c-teal-text);text-decoration:none">
           <span class="material-symbols-outlined text-sm">download</span>
         </a>
-        <button onclick="deleteOutputFile('${encodeURIComponent(f.path)}','${f.name.replace(/'/g,"\\'")}',this)" title="削除"
+        <button onclick="deleteOutputFile('${encodeURIComponent(f.path)}','${f.name.replace(/'/g,"\\'")}',this)" title="${t('common.delete')}"
                 class="h-8 w-8 flex items-center justify-center rounded-lg text-error hover:bg-error-container/20 transition-colors">
           <span class="material-symbols-outlined text-sm">delete</span>
         </button>
@@ -2585,7 +2659,7 @@ function renderOutputFileList(files) {
 }
 
 async function deleteOutputFile(pathEnc, name, btn) {
-  if (!confirm('「' + name + '」を削除しますか？')) return;
+  if (!confirm(t('files.confirmDelete', { name }))) return;
   btn.disabled = true;
   try {
     const r = await fetch('/api/output-files?path=' + pathEnc, { method: 'DELETE' });
@@ -2631,7 +2705,7 @@ function renderUploadList(files) {
   const el = document.getElementById('upload-file-list');
   if (!el) return;
   if (!files.length) {
-    el.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-4">No uploaded files</p>';
+    el.innerHTML = `<p class="text-sm text-on-surface-variant text-center py-4">${t('files.noUploads')}</p>`;
     return;
   }
   el.innerHTML = '';
@@ -2647,23 +2721,23 @@ function renderUploadList(files) {
         <p class="text-xs text-on-surface-variant font-mono">${formatSize(f.size)}</p>
       </div>
       <div class="flex gap-2 flex-shrink-0">
-        <button onclick="openFileInfo('${encodeURIComponent(f.path)}')" title="ファイル情報"
+        <button onclick="openFileInfo('${encodeURIComponent(f.path)}')" title="${t('files.info')}"
                 class="btn-secondary px-2 h-8 text-xs">
           <span class="material-symbols-outlined text-sm">info</span>
         </button>
         <button onclick="openPreview('${encodeURIComponent(f.path)}','${encodeURIComponent(f.name)}',${f.is_video},${f.is_image})"
-                title="プレビュー" class="btn-secondary px-2 h-8 text-xs">
+                title="${t('common.preview')}" class="btn-secondary px-2 h-8 text-xs">
           <span class="material-symbols-outlined text-sm">visibility</span>
         </button>
-        <button onclick="useUploadedFile('${f.path}',${f.is_image})" title="Use as input"
+        <button onclick="useUploadedFile('${f.path}',${f.is_image})" title="${t('files.useAsInput')}"
                 class="btn-secondary px-2 h-8 text-xs">
           <span class="material-symbols-outlined text-sm">input</span>
         </button>
-        <a href="/api/download?path=${encodeURIComponent(f.path)}" download
+        <a href="/api/download?path=${encodeURIComponent(f.path)}" download title="${t('common.download')}"
            class="btn-secondary px-2 h-8 text-xs flex items-center gap-1" style="background:var(--c-teal-btn);color:var(--c-teal-text);text-decoration:none">
           <span class="material-symbols-outlined text-sm">download</span>
         </a>
-        <button onclick="deleteUpload('${f.name}', this)" title="Delete"
+        <button onclick="deleteUpload('${f.name}', this)" title="${t('common.delete')}"
                 class="h-8 w-8 flex items-center justify-center rounded-lg text-error hover:bg-error-container/20 transition-colors">
           <span class="material-symbols-outlined text-sm">delete</span>
         </button>
@@ -2697,7 +2771,7 @@ function useUploadedFile(path, isImage = false) {
 }
 
 async function deleteUpload(name, btn) {
-  if (!confirm('Delete "' + name + '"?')) return;
+  if (!confirm(t('files.confirmDelete', { name }))) return;
   btn.disabled = true;
   try {
     const r = await fetch('/api/uploads/' + encodeURIComponent(name), { method: 'DELETE' });
@@ -2739,14 +2813,15 @@ function applyCapabilities() {
   list.innerHTML = tools.map(t => '<div class="flex items-center gap-2 text-xs font-mono">' +
     '<span class="material-symbols-outlined text-sm ' + (t.ok ? 'text-primary' : 'text-error') + '">' + (t.ok ? 'check_circle' : 'cancel') + '</span>' +
     '<span class="' + (t.ok ? 'text-on-surface' : 'text-on-surface-variant') + '">' + t.name + '</span>' +
-    '<span class="text-on-surface-variant">&nbsp;' + (t.ok ? 'available' : 'not found') + '</span></div>'
+    '<span class="text-on-surface-variant">&nbsp;' + I18N.t(t.ok ? 'settings.available' : 'settings.notFound') + '</span></div>'
   ).join('');
   const dirInfo = document.getElementById('settings-outdir-info');
   if (dirInfo) {
     dirInfo.textContent =
-      'Outputs: ' + (capabilities.outputs_dir || '?') + '\n' +
-      'Downloads: ' + (capabilities.downloads_dir || '?');
-    dirInfo.style.whiteSpace = 'pre';
+      t('settings.outputsDir', { path: capabilities.outputs_dir || '?' }) + '\n' +
+      t('settings.downloadsDir', { path: capabilities.downloads_dir || '?' });
+    dirInfo.style.whiteSpace = 'pre-wrap';
+    dirInfo.style.overflowWrap = 'anywhere';
   }
 }
 
@@ -2810,12 +2885,7 @@ function gifFilesChanged(files) {
   gifFiles = files;
   const inp = document.getElementById('gif-input');
   if (inp && files.length) inp.value = files[0].path;
-  const nameEl = document.getElementById('gif-input-name');
-  if (nameEl) {
-    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' 個のファイルを選択中';
-    nameEl.classList.remove('text-on-surface-variant');
-    nameEl.classList.add('text-on-surface');
-  }
+  _showPickerFiles('gif-input', files);
   gifUpdate();
 }
 
@@ -2856,8 +2926,8 @@ function gifUpdate() {
 }
 
 async function startGif() {
-  if (!capabilities.ffmpeg) { alert('FFmpeg が見つかりません'); return; }
-  if (!gifFiles.length) { alert('入力ファイルを選択してください'); return; }
+  if (!capabilities.ffmpeg) { alert(t('install.notFound', { tool: 'FFmpeg' })); return; }
+  if (!gifFiles.length) { alert(t('picker.inputRequired')); return; }
   const outDir = capabilities.outputs_dir || '/tmp';
   const fps      = parseInt(document.getElementById('gif-fps').value);
   const width    = parseInt(document.getElementById('gif-width').value) || 0;
@@ -2876,7 +2946,7 @@ async function startGif() {
     const out = outDir + '/' + base + '_' + Date.now() + '.gif';
     await createJob('video_to_gif', f.path, out, params);
   }
-  if (gifFiles.length > 1) alert(gifFiles.length + ' 件のジョブをキューに追加しました');
+  if (gifFiles.length > 1) alert(t('queue.added', { count: gifFiles.length }));
   showView('queue');
 }
 
@@ -2916,12 +2986,7 @@ function imgFilesChanged(files) {
   state.imgFiles = files;
   const inp = document.getElementById('img-input');
   if (inp && files.length) inp.value = files[0].path;
-  const nameEl = document.getElementById('img-input-name');
-  if (nameEl) {
-    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' 個のファイルを選択中';
-    nameEl.classList.remove('text-on-surface-variant');
-    nameEl.classList.add('text-on-surface');
-  }
+  _showPickerFiles('img-input', files);
   imgInputChanged();
 }
 
@@ -2929,12 +2994,7 @@ function convFilesChanged(files) {
   state.convFiles = files;
   const inp = document.getElementById('conv-input');
   if (inp && files.length) inp.value = files[0].path;
-  const nameEl = document.getElementById('conv-input-name');
-  if (nameEl) {
-    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' 個のファイルを選択中';
-    nameEl.classList.remove('text-on-surface-variant');
-    nameEl.classList.add('text-on-surface');
-  }
+  _showPickerFiles('conv-input', files);
   convInputChanged();
 }
 
@@ -2942,12 +3002,7 @@ function trimFilesChanged(files) {
   state.trimFiles = files;
   const inp = document.getElementById('trim-input');
   if (inp && files.length) inp.value = files[0].path;
-  const nameEl = document.getElementById('trim-input-name');
-  if (nameEl) {
-    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' 個のファイルを選択中';
-    nameEl.classList.remove('text-on-surface-variant');
-    nameEl.classList.add('text-on-surface');
-  }
+  _showPickerFiles('trim-input', files);
   trimInputChanged();
 }
 
@@ -2955,12 +3010,7 @@ function cropFilesChanged(files) {
   state.cropFiles = files;
   const inp = document.getElementById('crop-input');
   if (inp && files.length) inp.value = files[0].path;
-  const nameEl = document.getElementById('crop-input-name');
-  if (nameEl) {
-    nameEl.textContent = files.length === 1 ? files[0].name : files.length + ' 個のファイルを選択中';
-    nameEl.classList.remove('text-on-surface-variant');
-    nameEl.classList.add('text-on-surface');
-  }
+  _showPickerFiles('crop-input', files);
   cropInputChanged();
 }
 
@@ -2999,9 +3049,9 @@ function imgUpdate() {
 }
 
 async function startImageJob() {
-  if (!capabilities.imagemagick) { alert('ImageMagick が見つかりません'); return; }
+  if (!capabilities.imagemagick) { alert(t('install.notFound', { tool: 'ImageMagick' })); return; }
   const files = state.imgFiles;
-  if (!files.length) { alert('入力ファイルを選択してください'); return; }
+  if (!files.length) { alert(t('picker.inputRequired')); return; }
   const outDir = capabilities.outputs_dir || '/tmp';
   const params = _imgParams();
   for (const f of files) {
@@ -3015,7 +3065,7 @@ async function startImageJob() {
       : outDir + '/' + base + '_out_' + Date.now() + outExt;
     await createJob('image_' + imageOp, f.path, out, params);
   }
-  if (files.length > 1) alert(files.length + ' 件のジョブをキューに追加しました');
+  if (files.length > 1) alert(t('queue.added', { count: files.length }));
   showView('queue');
 }
 
@@ -3225,7 +3275,7 @@ async function fetchFormats() {
     const r = await fetch('/api/ytdlp/formats?url=' + encodeURIComponent(url));
     if (!r.ok) {
       const err = await r.json().catch(() => ({}));
-      if (status) status.innerHTML = '<span style="color:var(--c-error)">' + (err.detail || 'Error') + '</span>';
+      if (status) status.innerHTML = '<span style="color:var(--c-error)">' + _escHtml(apiError(err)) + '</span>';
       return;
     }
     const d = await r.json();
@@ -3244,7 +3294,7 @@ async function fetchFormats() {
     }
 
     if (!d.formats || !d.formats.length) {
-      if (status) status.textContent = 'フォーマット情報がありません';
+      if (status) status.innerHTML = `<span data-i18n="download.noFormats">${t('download.noFormats')}</span>`;
       return;
     }
 
@@ -3253,7 +3303,11 @@ async function fetchFormats() {
     _buildAndRenderFormats(d.formats);
 
     const total = d.formats.filter(f => f.ext !== 'mhtml').length;
-    if (status) status.textContent = total + ' 件';
+    if (status) {
+      const countEl = document.createElement('span');
+      setCountText(countEl, 'download.formatCount', total);
+      status.replaceChildren(countEl);
+    }
   } catch(e) {
     if (status) status.innerHTML = '<span style="color:var(--c-error)">' + e.message + '</span>';
   }
@@ -3271,9 +3325,9 @@ function _populateFilterDropdowns(formats) {
   const extEl = document.getElementById('dl-filter-ext');
   // preserve current selections
   const curRes = resEl.value, curExt = extEl.value;
-  resEl.innerHTML = '<option value="">すべて</option>' +
+  resEl.innerHTML = `<option value="">${t('common.all')}</option>` +
     [...heights].sort((a,b)=>b-a).map(h=>`<option value="${h}"${curRes==h?' selected':''}>${h}p</option>`).join('');
-  extEl.innerHTML = '<option value="">すべて</option>' +
+  extEl.innerHTML = `<option value="">${t('common.all')}</option>` +
     [...exts].sort().map(e=>`<option value="${e}"${curExt==e?' selected':''}>${e}</option>`).join('');
 }
 
@@ -3332,7 +3386,7 @@ function _buildAndRenderFormats(formats) {
       `</div>` +
       (tbr ? `<div class="text-xs text-on-surface-variant">${tbr}</div>` : '') +
       `<div class="font-mono mt-0.5" style="font-size:10px;color:var(--c-on-surface-muted)">${f.format_id}</div>` +
-      (showPlusAudio ? `<div style="font-size:9px;color:var(--c-on-surface-muted);margin-top:2px">+audio</div>` : '');
+      (showPlusAudio ? `<div style="font-size:9px;color:var(--c-on-surface-muted);margin-top:2px">${t('download.plusAudio')}</div>` : '');
     card.onclick = () => {
       document.querySelectorAll('.fmt-card').forEach(c => c.classList.remove('selected'));
       card.classList.add('selected');
@@ -3389,7 +3443,7 @@ function _buildAndRenderFormats(formats) {
       hdr.className = 'flex items-center gap-1.5 mb-2';
       hdr.innerHTML =
         `<span class="material-symbols-outlined fill-icon text-secondary" style="font-size:14px">audio_file</span>` +
-        `<span class="text-xs font-semibold text-on-surface-variant">音声のみ</span>`;
+        `<span class="text-xs font-semibold text-on-surface-variant">${t('download.audioOnly')}</span>`;
       const row = document.createElement('div');
       row.className = 'flex flex-wrap gap-2';
       for (const f of filteredAudio) row.appendChild(makeCard(f, f.format_id, false));
@@ -3399,7 +3453,7 @@ function _buildAndRenderFormats(formats) {
   }
 
   if (!groups.children.length) {
-    groups.innerHTML = '<p class="text-xs text-on-surface-variant text-center py-3">条件に一致するフォーマットがありません</p>';
+    groups.innerHTML = `<p class="text-xs text-on-surface-variant text-center py-3">${t('download.noMatch')}</p>`;
   }
   groups.classList.remove('hidden');
 }
@@ -3412,9 +3466,9 @@ function clearFormatId() {
 }
 
 async function startDownload() {
-  if (!capabilities.yt_dlp) { alert('yt-dlp が見つかりません'); return; }
+  if (!capabilities.yt_dlp) { alert(t('install.notFound', { tool: 'yt-dlp' })); return; }
   const url = document.getElementById('dl-url').value.trim();
-  if (!url) { alert('URL を入力してください'); return; }
+  if (!url) { alert(t('download.urlRequired')); return; }
   const outdir = capabilities.downloads_dir || '/tmp';
   const quality = document.getElementById('dl-quality').value;
   const fmtId = document.getElementById('dl-format-id').value.trim();
@@ -3534,7 +3588,7 @@ function _makeFpRow(f) {
 
 async function _loadFpList() {
   const el = document.getElementById('fp-list');
-  el.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">読み込み中...</p>';
+  el.innerHTML = `<p class="text-sm text-on-surface-variant text-center py-8">${t('common.loading')}</p>`;
   try {
     if (_fpMulti) {
       const [r1, r2] = await Promise.all([fetch('/api/uploads'), fetch('/api/output-files')]);
@@ -3542,8 +3596,8 @@ async function _loadFpList() {
       const outputs = _applyFpFilter(r2.ok ? await r2.json() : []);
       el.innerHTML = '';
       const groups = [
-        { label: 'アップロード', files: uploads },
-        { label: '出力ファイル', files: outputs },
+        { label: t('picker.upload'), files: uploads },
+        { label: t('picker.outputs'), files: outputs },
       ];
       let hasAny = false;
       for (const g of groups) {
@@ -3556,8 +3610,8 @@ async function _loadFpList() {
         for (const f of g.files) el.appendChild(_makeFpRow(f));
       }
       if (!hasAny) {
-        el.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">ファイルがありません</p>' +
-          '<p class="text-xs text-on-surface-variant text-center">「アップロード」ボタンで追加できます</p>';
+        el.innerHTML = `<p class="text-sm text-on-surface-variant text-center py-8">${t('picker.empty')}</p>` +
+          `<p class="text-xs text-on-surface-variant text-center">${t('picker.addHint')}</p>`;
       }
     } else {
       const url = _fpTab === 'uploads' ? '/api/uploads' : '/api/output-files';
@@ -3566,21 +3620,31 @@ async function _loadFpList() {
       const files = _applyFpFilter(await r.json());
       if (!files.length) {
         el.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">' +
-          (_fpTab === 'uploads' ? 'アップロードされたファイルがありません' : '出力ファイルがありません') +
-          '</p><p class="text-xs text-on-surface-variant text-center">「アップロード」ボタンで追加できます</p>';
+          t(_fpTab === 'uploads' ? 'picker.noUploads' : 'picker.noOutputs') +
+          `</p><p class="text-xs text-on-surface-variant text-center">${t('picker.addHint')}</p>`;
         return;
       }
       el.innerHTML = '';
       for (const f of files) el.appendChild(_makeFpRow(f));
     }
   } catch(e) {
-    el.innerHTML = '<p class="text-sm text-error text-center py-8">読み込めませんでした</p>';
+    el.innerHTML = `<p class="text-sm text-error text-center py-8">${t('picker.loadFailed')}</p>`;
   }
+}
+
+function _showPickerFiles(fieldId, files) {
+  if (files.length === 1) { _setPickerDisplayName(fieldId, files[0].name); return; }
+  _setPickerDisplayName(fieldId, '');
+  const nameEl = document.getElementById(fieldId + '-name');
+  if (nameEl) setCountText(nameEl, 'picker.filesSelected', files.length);
 }
 
 function _setPickerDisplayName(fieldId, name) {
   const nameEl = document.getElementById(fieldId + '-name');
   if (nameEl) {
+    // 利用者のファイル名は訳さない
+    nameEl.removeAttribute('data-i18n');
+    delete nameEl.dataset.countKey;
     nameEl.textContent = name;
     nameEl.classList.remove('text-on-surface-variant');
     nameEl.classList.add('text-on-surface');
@@ -3610,7 +3674,7 @@ function _toggleFpFile(f) {
 function _updateFpConfirmBar() {
   const count = Object.keys(_fpFiles).length;
   const el = document.getElementById('fp-select-count');
-  if (el) el.textContent = count + ' 件選択中';
+  if (el) setCountText(el, 'picker.selectedCount', count);
 }
 
 function confirmFpSelection() {
@@ -3683,6 +3747,10 @@ function _fpUploadOne(file, pctEl, barEl) {
 convUpdate();
 setQualityMode('crf');
 
+I18N.ready.then(() => {
+_updateLangButtons();
+window.addEventListener('languagechange', refreshLanguage);
+
 // System stats polling
 refreshStats();
 setInterval(refreshStats, 3000);
@@ -3709,6 +3777,7 @@ dlUpdate();
 // Initial files load
 refreshOutputFiles();
 refreshUploads();
+});
 
 // Preview modal
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePreview(); closeFilePicker(); } });
@@ -3725,10 +3794,13 @@ function openPreview(pathEnc, nameEnc, isVideo, isImage) {
 
   const src = '/api/media?path=' + pathEnc;
   if (isVideo) {
-    content.innerHTML = `<video controls autoplay class="rounded-lg" style="max-width:100%;max-height:calc(100vh - 100px);outline:none" onerror="this.outerHTML='<p class=\\'text-on-surface-variant text-sm text-center\\'>このフォーマットはブラウザで再生できません。ダウンロードして再生してください。</p>'">
+    content.innerHTML = `<video controls autoplay class="rounded-lg" style="max-width:100%;max-height:calc(100vh - 100px);outline:none">
       <source src="${src}">
-      <p class="text-on-surface-variant text-sm text-center">このフォーマットはブラウザで再生できません。</p>
     </video>`;
+    // <source> の読み込み失敗は source 側で起きる
+    content.querySelector('source').addEventListener('error', () => {
+      content.innerHTML = `<p class="text-on-surface-variant text-sm text-center">${t('preview.unplayable')}</p>`;
+    });
   } else if (isImage) {
     content.innerHTML = `<img src="${src}" alt="${name}" class="rounded-lg" style="max-width:100%;max-height:calc(100vh - 100px);object-fit:contain"/>`;
   } else {
@@ -3759,7 +3831,7 @@ async function openFileInfo(pathEnc) {
   document.getElementById('fi-name').textContent = path.split('/').pop();
   document.getElementById('fi-meta').textContent = '';
   document.getElementById('fi-icon').textContent = 'description';
-  content.innerHTML = '<p class="text-sm text-on-surface-variant text-center py-8">読み込み中...</p>';
+  content.innerHTML = `<p class="text-sm text-on-surface-variant text-center py-8">${t('common.loading')}</p>`;
   modal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
   try {
@@ -3768,7 +3840,7 @@ async function openFileInfo(pathEnc) {
     const d = await r.json();
     _renderFileInfo(d);
   } catch(e) {
-    content.innerHTML = '<p class="text-sm text-error text-center py-8">情報を取得できませんでした</p>';
+    content.innerHTML = `<p class="text-sm text-error text-center py-8">${t('info.loadFailed')}</p>`;
   }
 }
 
@@ -3782,17 +3854,17 @@ function _renderFileInfo(d) {
   const icon = d.is_video ? 'movie' : d.is_image ? 'image' : 'audio_file';
   document.getElementById('fi-icon').textContent = icon;
   document.getElementById('fi-name').textContent = d.name;
-  const mtime = new Date(d.mtime * 1000).toLocaleString('ja-JP');
+  const mtime = new Date(d.mtime * 1000).toLocaleString(I18N.locale());
   document.getElementById('fi-meta').textContent = formatSize(d.size) + ' · ' + mtime;
 
   const rows = [];
 
   // ── Basic file info ──────────────────────────────────────────────
-  rows.push(_fiSection('基本情報', [
-    ['ファイル名', d.name],
-    ['サイズ', formatSize(d.size)],
-    ['更新日時', mtime],
-    ['パス', d.path],
+  rows.push(_fiSection(t('info.basic'), [
+    [t('info.fileName'), d.name],
+    [t('info.size'), formatSize(d.size)],
+    [t('info.modified'), mtime],
+    [t('info.path'), d.path],
   ]));
 
   // ── Media info from ffprobe ──────────────────────────────────────
@@ -3804,83 +3876,78 @@ function _renderFileInfo(d) {
     const aStream = streams.find(s => s.codec_type === 'audio');
 
     const mediaRows = [];
-    if (fmt.duration) mediaRows.push(['再生時間', _fmtDuration(parseFloat(fmt.duration))]);
-    if (fmt.bit_rate) mediaRows.push(['ビットレート', Math.round(fmt.bit_rate / 1000) + ' kbps']);
-    if (fmt.format_long_name) mediaRows.push(['フォーマット', fmt.format_long_name]);
+    if (fmt.duration) mediaRows.push([t('info.duration'), _fmtDuration(parseFloat(fmt.duration))]);
+    if (fmt.bit_rate) mediaRows.push([t('info.bitrate'), Math.round(fmt.bit_rate / 1000) + ' kbps']);
+    if (fmt.format_long_name) mediaRows.push([t('info.format'), fmt.format_long_name]);
 
     if (vStream) {
-      mediaRows.push(['映像コーデック', (vStream.codec_long_name || vStream.codec_name || '')]);
-      if (vStream.width && vStream.height) mediaRows.push(['解像度', vStream.width + ' × ' + vStream.height]);
+      mediaRows.push([t('info.videoCodec'), (vStream.codec_long_name || vStream.codec_name || '')]);
+      if (vStream.width && vStream.height) mediaRows.push([t('info.resolution'), vStream.width + ' × ' + vStream.height]);
       if (vStream.avg_frame_rate && vStream.avg_frame_rate !== '0/0') {
         const parts = vStream.avg_frame_rate.split('/');
         const fps = parts.length === 2 ? (parseFloat(parts[0]) / parseFloat(parts[1])).toFixed(2) : vStream.avg_frame_rate;
-        mediaRows.push(['フレームレート', fps + ' fps']);
+        mediaRows.push([t('info.frameRate'), fps + ' fps']);
       }
-      if (vStream.pix_fmt) mediaRows.push(['ピクセルフォーマット', vStream.pix_fmt]);
-      if (vStream.bit_rate) mediaRows.push(['映像ビットレート', Math.round(vStream.bit_rate / 1000) + ' kbps']);
+      if (vStream.pix_fmt) mediaRows.push([t('info.pixelFormat'), vStream.pix_fmt]);
+      if (vStream.bit_rate) mediaRows.push([t('info.videoBitrate'), Math.round(vStream.bit_rate / 1000) + ' kbps']);
     }
     if (aStream) {
-      mediaRows.push(['音声コーデック', (aStream.codec_long_name || aStream.codec_name || '')]);
-      if (aStream.sample_rate) mediaRows.push(['サンプルレート', parseInt(aStream.sample_rate).toLocaleString() + ' Hz']);
-      if (aStream.channels) mediaRows.push(['チャンネル数', aStream.channels + ' ch' + (aStream.channel_layout ? ' (' + aStream.channel_layout + ')' : '')]);
-      if (aStream.bit_rate) mediaRows.push(['音声ビットレート', Math.round(aStream.bit_rate / 1000) + ' kbps']);
+      mediaRows.push([t('info.audioCodec'), (aStream.codec_long_name || aStream.codec_name || '')]);
+      if (aStream.sample_rate) mediaRows.push([t('info.sampleRate'), parseInt(aStream.sample_rate).toLocaleString(I18N.locale()) + ' Hz']);
+      if (aStream.channels) mediaRows.push([t('info.channels'), aStream.channels + ' ch' + (aStream.channel_layout ? ' (' + aStream.channel_layout + ')' : '')]);
+      if (aStream.bit_rate) mediaRows.push([t('info.audioBitrate'), Math.round(aStream.bit_rate / 1000) + ' kbps']);
     }
-    if (mediaRows.length) rows.push(_fiSection('メディア情報', mediaRows));
+    if (mediaRows.length) rows.push(_fiSection(t('info.media'), mediaRows));
   }
 
   // ── Job provenance ───────────────────────────────────────────────
   const job = d.job;
   if (job && job.type) {
     const provRows = [];
-    const typeLabels = {
-      convert: '変換', trim: 'トリム', crop: 'クロップ', video_to_gif: 'GIF 変換',
-      image_resize: 'リサイズ', image_convert: 'フォーマット変換', image_compress: '圧縮',
-      ytdlp_download: 'ダウンロード',
-    };
-    provRows.push(['処理種別', typeLabels[job.type] || job.type]);
-    if (job.tool) provRows.push(['ツール', job.tool]);
+    provRows.push([t('info.jobType'), jobTypeLabel(job.type)]);
+    if (job.tool) provRows.push([t('info.tool'), job.tool]);
 
     const inp = job.input_path || '';
-    if (inp) provRows.push(['ソースファイル', inp.split('/').pop()]);
+    if (inp) provRows.push([t('info.source'), inp.split('/').pop()]);
 
     const p = job.params || {};
     if (job.type === 'convert') {
-      if (p.vcodec) provRows.push(['映像コーデック', p.vcodec]);
-      if (p.acodec) provRows.push(['音声コーデック', p.acodec]);
-      if (p.crf != null) provRows.push(['品質 (CRF)', p.crf]);
-      if (p.bitrate) provRows.push(['映像ビットレート', p.bitrate]);
-      if (p.resolution) provRows.push(['出力解像度', p.resolution]);
+      if (p.vcodec) provRows.push([t('info.videoCodec'), p.vcodec]);
+      if (p.acodec) provRows.push([t('info.audioCodec'), p.acodec]);
+      if (p.crf != null) provRows.push([t('info.crf'), p.crf]);
+      if (p.bitrate) provRows.push([t('info.videoBitrate'), p.bitrate]);
+      if (p.resolution) provRows.push([t('info.outputResolution'), p.resolution]);
     } else if (job.type === 'trim') {
-      if (p.start != null) provRows.push(['開始', p.start]);
-      if (p.end) provRows.push(['終了', p.end]);
-      if (p.accurate != null) provRows.push(['精密モード', p.accurate ? 'あり' : 'なし']);
+      if (p.start != null) provRows.push([t('info.start'), p.start]);
+      if (p.end) provRows.push([t('info.end'), p.end]);
+      if (p.accurate != null) provRows.push([t('info.accurate'), t(p.accurate ? 'common.yes' : 'common.no')]);
     } else if (job.type === 'crop') {
-      if (p.w && p.h) provRows.push(['切り取りサイズ', p.w + ' × ' + p.h]);
-      if (p.x != null && p.y != null) provRows.push(['切り取り位置', 'X:' + p.x + ' Y:' + p.y]);
-      if (p.scale) provRows.push(['スケール', p.scale]);
+      if (p.w && p.h) provRows.push([t('info.cropSize'), p.w + ' × ' + p.h]);
+      if (p.x != null && p.y != null) provRows.push([t('info.cropPosition'), 'X:' + p.x + ' Y:' + p.y]);
+      if (p.scale) provRows.push([t('info.scale'), p.scale]);
     } else if (job.type === 'image_resize') {
       const dims = [p.width && 'W:' + p.width, p.height && 'H:' + p.height].filter(Boolean).join('  ');
-      if (dims) provRows.push(['出力サイズ', dims]);
-      if (p.keep_aspect != null) provRows.push(['アスペクト比維持', p.keep_aspect ? 'あり' : 'なし']);
+      if (dims) provRows.push([t('info.outputSize'), dims]);
+      if (p.keep_aspect != null) provRows.push([t('info.keepAspect'), t(p.keep_aspect ? 'common.yes' : 'common.no')]);
     } else if (job.type === 'image_convert' || job.type === 'image_compress') {
-      if (p.quality != null) provRows.push(['品質', p.quality]);
-      if (p.strip_metadata != null) provRows.push(['メタデータ削除', p.strip_metadata ? 'あり' : 'なし']);
+      if (p.quality != null) provRows.push([t('info.quality'), p.quality]);
+      if (p.strip_metadata != null) provRows.push([t('info.strip'), t(p.strip_metadata ? 'common.yes' : 'common.no')]);
     } else if (job.type === 'video_to_gif') {
       if (p.fps) provRows.push(['FPS', p.fps]);
-      if (p.width) provRows.push(['幅', p.width + 'px']);
-      if (p.start) provRows.push(['開始', p.start]);
-      if (p.duration) provRows.push(['長さ', p.duration + '秒']);
-      provRows.push(['ループ', p.loop === 0 ? '無限' : String(p.loop) + '回']);
-      provRows.push(['パレット最適化', p.optimize_palette ? 'あり' : 'なし']);
+      if (p.width) provRows.push([t('info.width'), p.width + 'px']);
+      if (p.start) provRows.push([t('info.start'), p.start]);
+      if (p.duration) provRows.push([t('info.length'), Number.isFinite(Number(p.duration)) ? t('info.seconds', { count: Number(p.duration) }) : p.duration]);
+      provRows.push([t('info.loop'), p.loop === 0 ? t('info.forever') : t('info.times', { count: p.loop })]);
+      provRows.push([t('info.palette'), t(p.optimize_palette ? 'common.yes' : 'common.no')]);
     } else if (job.type === 'ytdlp_download') {
       provRows.push(['URL', inp]);
-      if (p.quality) provRows.push(['品質プリセット', p.quality]);
-      if (p.format) provRows.push(['フォーマット', p.format]);
-      if (p.subtitles) provRows.push(['字幕', 'あり']);
+      if (p.quality) provRows.push([t('info.preset'), p.quality]);
+      if (p.format) provRows.push([t('info.format'), p.format]);
+      if (p.subtitles) provRows.push([t('info.subtitles'), t('common.yes')]);
     }
-    if (job.id) provRows.push(['ジョブ ID', job.id]);
+    if (job.id) provRows.push([t('info.jobId'), job.id]);
 
-    rows.push(_fiSection('処理履歴', provRows));
+    rows.push(_fiSection(t('info.history'), provRows));
 
     // Collapsible command
     if (job.command) {
@@ -3889,7 +3956,7 @@ function _renderFileInfo(d) {
         <div>
           <button onclick="document.getElementById('${cmdId}').classList.toggle('hidden')"
                   class="text-xs text-primary flex items-center gap-1 mb-1">
-            <span class="material-symbols-outlined text-sm">terminal</span>実行コマンド
+            <span class="material-symbols-outlined text-sm">terminal</span>${t('info.command')}
           </button>
           <div id="${cmdId}" class="hidden code-block text-xs break-all">${_escHtml(job.command)}</div>
         </div>`);
@@ -3933,21 +4000,21 @@ function _escHtml(s) {
     <button onclick="closeFilePicker()" class="h-9 w-9 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors">
       <span class="material-symbols-outlined text-on-surface-variant">arrow_back</span>
     </button>
-    <p class="text-sm font-semibold text-on-surface flex-1">ファイルを選択</p>
+    <p class="text-sm font-semibold text-on-surface flex-1" data-i18n="picker.title">Select files</p>
     <button onclick="triggerFpUpload()" class="btn-secondary px-3 h-9 text-xs flex items-center gap-1">
       <span class="material-symbols-outlined text-base">upload</span>
-      アップロード
+      <span data-i18n="picker.upload">Upload</span>
     </button>
   </div>
   <div id="fp-tabs" class="flex gap-1 px-4 pt-3 pb-1 flex-shrink-0">
-    <button id="fp-tab-btn-uploads" onclick="setFpTab('uploads')" class="px-4 py-2 rounded-full text-xs font-medium transition-colors">アップロード</button>
-    <button id="fp-tab-btn-outputs" onclick="setFpTab('outputs')" class="px-4 py-2 rounded-full text-xs font-medium transition-colors">出力ファイル</button>
+    <button id="fp-tab-btn-uploads" onclick="setFpTab('uploads')" class="px-4 py-2 rounded-full text-xs font-medium transition-colors" data-i18n="picker.upload">Upload</button>
+    <button id="fp-tab-btn-outputs" onclick="setFpTab('outputs')" class="px-4 py-2 rounded-full text-xs font-medium transition-colors" data-i18n="picker.outputs">Output files</button>
   </div>
   <div id="fp-list" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
   <div id="fp-confirm-bar" class="hidden px-4 py-3 flex-shrink-0 flex items-center justify-between gap-3" style="border-top:1px solid var(--c-outline-var)">
-    <span id="fp-select-count" class="text-sm text-on-surface-variant">0 件選択中</span>
+    <span id="fp-select-count" class="text-sm text-on-surface-variant"></span>
     <button onclick="confirmFpSelection()" class="btn-primary flex items-center gap-2 px-5 h-9 text-sm">
-      <span class="material-symbols-outlined text-base">check</span>選択
+      <span class="material-symbols-outlined text-base">check</span><span data-i18n="picker.select">Select</span>
     </button>
   </div>
   <div id="fp-upload-progress" class="hidden px-4 py-3 flex-shrink-0" style="border-top:1px solid var(--c-outline-var)">
@@ -3968,7 +4035,7 @@ function _escHtml(s) {
     </button>
     <p id="preview-modal-name" class="flex-1 text-sm font-medium text-on-surface truncate"></p>
     <a id="preview-modal-dl" href="#" class="btn-secondary flex items-center gap-1 px-3 h-9 text-xs" style="text-decoration:none">
-      <span class="material-symbols-outlined text-sm">download</span>Save
+      <span class="material-symbols-outlined text-sm">download</span><span data-i18n="preview.save">Save</span>
     </a>
   </div>
   <div id="preview-modal-content" class="flex-1 flex items-center justify-center p-4" style="min-height:0"></div>
@@ -3991,7 +4058,7 @@ function _escHtml(s) {
     </div>
     <!-- Scrollable content -->
     <div id="fi-content" class="flex-1 overflow-y-auto p-4 space-y-4">
-      <p class="text-sm text-on-surface-variant text-center py-8">読み込み中...</p>
+      <p class="text-sm text-on-surface-variant text-center py-8" data-i18n="common.loading">Loading…</p>
     </div>
   </div>
 </div>
