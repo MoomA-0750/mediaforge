@@ -1,4 +1,4 @@
-# HANDOFF（2026-12-05 時点・「今の状態」として上書き）
+# HANDOFF（2026-12-07 夜 時点・「今の状態」として上書き）
 
 ## 目的
 mediaforge（ffmpeg / ImageMagick / yt-dlp のローカル Web UI、FastAPI + 単一 index.html）の依存更新・堅牢化・systemd 同梱・M3 Expressive 化。認証なし・0.0.0.0 待ち受けは本人の意図なので変えない。
@@ -19,21 +19,30 @@ mediaforge（ffmpeg / ImageMagick / yt-dlp のローカル Web UI、FastAPI + �
 
 - 12-05: 画面の日本語の文言を共通の決まりに合わせて見直した（丁寧語・短いボタン・数字や英字との間隔）。前後の一覧は `docs/ui-wording-ja.md`。commit 1d0f8f8、systemd に反映済み・GIF/Download を撮って崩れなしを確認。push はしていない（夜間モード、朝以降も温める指示）
 
-## 残っていること（どれも M3E 以前からの仕様。直すかは任意）
-- 日本語と英語の混在（GIF だけ日本語ラベル、ほかは英語の大文字ラベル）。共通の決まりでは「日英両対応・`navigator.languages` で切り替え・`ja.json`/`en.json`」なので、揃える先は片方ではなく両対応。やるかは本人の確認待ち（確認一覧に載せた）
-- ファイル未選択時の作りの違い（Trim/Crop は何も出ない、GIF は設定とボタンが出て押せる色）。Image の Start・Queue の Clear Done も無効表示にならない
-- 時刻表記がばらばら（0:00:00／00:00:08.000／0:08 selected）
-- 細かい点: Crop の X/Y/W/H が中央寄せ、GIF アイコンが小さい、スマホ上部の「--」（温度）に見出し無し、選択ボタンの太字で1px ずれる、サイドバーの CPU バーの見え方
+- 12-07: **日本語・英語の両対応を作った（本人の依頼）。ブランチ `feat/i18n`、worktree は `~/Documents/git-cloned/mediaforge-i18n`。未反映・未 push**
+  - 中身: `static/i18n.js`＋`static/i18n/{ja,en}.json`、設定に「言語（自動・日本語・English）」、画面に出る API エラーに `code`、`tests/test_i18n.py`。README の「言語」に使い方
+  - 確認: 試験が通る。127.0.0.1:7861 で ja / en / fr、PC 幅と 360px の全画面、ジョブ・ファイル情報・ダイアログ・エラー文
+
+## 残っていること
+- `feat/i18n` の反映と push（本人の確認待ち。確認一覧に記録）
+- 以下は前からの挙動（直すかは任意）
+  - **libopenh264 は `-crf` を受けないはずなので、Video の既定コーデックでは品質スライダーが効いていない可能性**（未検証。点検役の指摘）
+  - 「完了を消去」は2秒後の再取得で元に戻る（消すための API が無い）
+  - 未選択でも Image の開始・ダウンロード開始・完了を消去が有効な色。GIF は設定とボタンが出る
+  - ファイル一覧（360px）で ffmpeg の札が付く行のサイズ表示がボタンに隠れる
+  - 時刻表記の不揃い、ダウンロードの絞り込み欄に矢印が無い、GIF アイコンが小さい、スマホ上部の「--」（温度）に見出しが無い、クロップの X/Y/幅/高さの見出しだけ大文字化されない
 
 ## 次のセッションが最初にやること
-1. `git status` で状態を確認
-2. push 待ちの commit（1d0f8f8 以降）がある。push は本人の了承後
-3. 日英両対応にするかの返事があれば、index.html の文言を辞書へ移す（ほかの残りは仮決定で進めてよい）
+1. `git status` と `git log main..feat/i18n` で状態を確認
+2. 本人が了承していれば: `git merge feat/i18n && systemctl --user restart mediaforge && git worktree remove ../mediaforge-i18n && git push`（HANDOFF と README も確認）
+3. 戻すとき: merge commit を `git revert -m 1`（fast-forward になった場合は該当 commit を revert）して再起動
 
 ## 本人の判断（解決済み）
 - フォントは Inter のまま（Roboto Flex にはしない）。M3E 化の commit は push 済み
 
 ## 触ってはいけないもの・注意
+- **このフォルダの `static/` は稼働中のサービスがそのまま配信する。反映したくない変更は worktree で作る**
+- 画面の文言は直接書かず辞書へ（両言語）。`python3 -m unittest discover tests`
 - Web アプリで配布物（版）は無いので appshelf には載せていない
 - 画面の撮り方: uploads/ に ffmpeg の testsrc2 で試験動画を作り、Playwright で `trimFilesChanged([{path,name}])` などを呼ぶと中身ありの画面になる（撮り終えたら動画は消す）
 - 待ち受け 0.0.0.0・認証なしは意図。変えない
