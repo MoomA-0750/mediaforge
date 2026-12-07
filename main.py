@@ -11,11 +11,25 @@ from typing import Optional
 import aiofiles
 import psutil
 from fastapi import FastAPI, HTTPException, Query, UploadFile, File
-from fastapi.responses import FileResponse, StreamingResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 app = FastAPI(title="MediaForge")
+
+
+class ApiError(HTTPException):
+    """画面に出るエラー。detail は英語のまま、訳すための code と params を添える。"""
+
+    def __init__(self, status_code: int, code: str, detail: str, **params):
+        super().__init__(status_code, detail)
+        self.code = code
+        self.params = params
+
+
+@app.exception_handler(ApiError)
+async def _api_error_handler(_request, exc: ApiError):
+    return JSONResponse({"detail": exc.detail, "code": exc.code, "params": exc.params}, status_code=exc.status_code)
 
 jobs: dict = {}
 
@@ -138,7 +152,7 @@ PLAYABLE_EXTS = {".mp4", ".webm", ".ogg", ".ogv", ".mov"}
 async def browse(path: str = Query(default=str(Path.home()))):
     p = Path(path).expanduser().resolve()
     if not p.exists():
-        raise HTTPException(404, f"Path not found: {p}")
+        raise ApiError(404, "path_not_found", f"Path not found: {p}", path=str(p))
 
     if p.is_file():
         return {"path": str(p), "parent": str(p.parent), "entries": [], "is_file": True}
@@ -440,12 +454,12 @@ async def file_info(path: str):
 @app.get("/api/ytdlp/formats")
 async def ytdlp_formats(url: str):
     if not CAPABILITIES["yt_dlp"]:
-        raise HTTPException(503, "yt-dlp not available")
+        raise ApiError(503, "ytdlp_unavailable", "yt-dlp not available")
 
     # -J gives full JSON with all format info; --no-playlist processes only the
     # first item so we always get format details even for playlist URLs.
     if not _is_http_url(url):
-        raise HTTPException(400, "URL must start with http:// or https://")
+        raise ApiError(400, "invalid_url", "URL must start with http:// or https://")
     run_env = {**os.environ, "PYTHONUNBUFFERED": "1"}
     # "--" 以降は URL として扱われ、オプションと解釈されない
     cmd = ["yt-dlp", "-J", "--no-playlist", "--", url]
@@ -458,14 +472,15 @@ async def ytdlp_formats(url: str):
     except asyncio.TimeoutError:
         proc.kill()
         await proc.wait()
-        raise HTTPException(504, "yt-dlp timed out")
+        raise ApiError(504, "ytdlp_timeout", "yt-dlp timed out")
     if proc.returncode != 0:
-        raise HTTPException(400, f"yt-dlp error: {stderr.decode(errors='replace')[:300]}")
+        reason = stderr.decode(errors='replace')[:300]
+        raise ApiError(400, "ytdlp_failed", f"yt-dlp error: {reason}", reason=reason)
 
     try:
         data = json.loads(stdout)
     except json.JSONDecodeError:
-        raise HTTPException(502, "yt-dlp returned invalid JSON")
+        raise ApiError(502, "ytdlp_bad_json", "yt-dlp returned invalid JSON")
 
     # yt-dlp sometimes wraps a single video in a playlist envelope even with
     # --no-playlist (e.g. YouTube short URLs).  Detect by the absence of
@@ -550,17 +565,17 @@ async def create_job(req: JobRequest):
     # yt-dlp jobs don't need an existing input file (input_path is a URL)
     if req.type.startswith("ytdlp_"):
         if not CAPABILITIES["yt_dlp"]:
-            raise HTTPException(503, "yt-dlp not available")
+            raise ApiError(503, "ytdlp_unavailable", "yt-dlp not available")
         if not _is_http_url(req.input_path):
-            raise HTTPException(400, "URL must start with http:// or https://")
+            raise ApiError(400, "invalid_url", "URL must start with http:// or https://")
     elif not Path(req.input_path).exists():
-        raise HTTPException(400, f"Input file not found: {req.input_path}")
+        raise ApiError(400, "input_not_found", f"Input file not found: {req.input_path}", path=req.input_path)
 
     job_id = str(uuid.uuid4())[:8]
     try:
         cmd = _build_cmd(req.type, req.input_path, req.output_path, req.params)
     except (OSError, ValueError, TypeError) as e:
-        raise HTTPException(400, f"Invalid job parameters: {e}")
+        raise ApiError(400, "invalid_params", f"Invalid job parameters: {e}", reason=str(e))
     job = {
         "id": job_id,
         "type": req.type,
@@ -984,6 +999,8 @@ async def _run_job(job_id: str, cmd: list):
             # Surface the last ERROR line from the log if available
             error_lines = [l for l in job["log"] if "ERROR" in l or "error" in l.lower()]
             job["error"] = error_lines[-1] if error_lines else f"Exit code {proc.returncode}"
+            if not error_lines:
+                job["exit_code"] = proc.returncode
 
     except Exception as e:
         job["status"] = "error"

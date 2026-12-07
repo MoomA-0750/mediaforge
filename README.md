@@ -52,18 +52,31 @@ journalctl --user -u mediaforge -f     # ログ
 
 ---
 
+## 言語（日本語・英語）
+
+- 設定タブの「言語」で 自動・日本語・English を選ぶ。選んだ言語はそのブラウザに覚える（`localStorage` の `mf-lang`）
+- 「自動」（既定）は `navigator.languages` の先頭が日本語なら日本語、それ以外は英語
+- 文言は `static/i18n/ja.json` と `en.json` の対。HTML は `data-i18n`（`-placeholder` / `-title` / `-alt`）、JS は `t('キー', {…})` で引く。HTML に直接書く既定の文言は英語
+- 画面に出る API のエラーは `ApiError`（`detail` は英語のまま、`code` と `params` を画面で訳す）。ffmpeg などの出力は訳さない
+- 文言を足すときは両方の辞書に入れ、`python3 -m unittest discover tests` で抜けを確かめる
+
+---
+
 ## ファイル構成
 
 ```
 mediaforge/
 ├── main.py                  # FastAPI バックエンド（全 API）
 ├── static/
-│   ├── index.html           # SPA 全体（HTML + CSS + JS、約 3900 行）
+│   ├── index.html           # SPA 全体（HTML + CSS + JS、約 4000 行）
+│   ├── i18n.js              # 言語の判定・辞書の読み込み・t()
+│   ├── i18n/                # ja.json / en.json
 │   └── vendor/              # Tailwind 3.4.17 とフォント（Inter / JetBrains Mono / Material Symbols）。オフラインで動く
 ├── uploads/                 # アップロードファイル置き場
 ├── outputs/                 # 変換・処理後ファイル置き場
 ├── downloads/               # yt-dlp ダウンロード先
 ├── completed_outputs.json   # 出力ファイル一覧の永続化
+├── tests/                   # 辞書の抜けの検査
 ├── requirements.txt         # 直接の依存（版固定）
 ├── requirements.lock        # 推移依存を含む全固定
 ├── run.sh
