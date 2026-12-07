@@ -310,6 +310,12 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 ::-webkit-scrollbar-thumb { border-radius:var(--shape-full); }
 /* 辞書が読み込まれるまで隠す（i18n.js） */
 .i18n-pending body { visibility:hidden; }
+/* 日本語は文節で折り返す。短いボタンと下部ナビは折り返さない */
+html:lang(ja) :is(p,h2) { word-break:auto-phrase; }
+p { text-wrap:pretty; }
+.nav-item span:not(.material-symbols-outlined),[id^="theme-btn-"],[id^="lang-btn-"] { white-space:nowrap; }
+[id^="theme-btn-"],[id^="lang-btn-"] { padding-inline:8px; }
+html:lang(ja) .nav-item span:not(.material-symbols-outlined) { font-size:9px !important; letter-spacing:-0.02em; }
 </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -862,7 +868,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
     <section class="grid grid-cols-2 gap-3">
       <div>
         <p class="label uppercase mb-1" data-i18n="gif.startTime">Start time</p>
-        <input id="gif-start" class="input-field font-mono" placeholder="From the beginning" data-i18n-placeholder="gif.fromStart" oninput="gifUpdate()"/>
+        <input id="gif-start" class="input-field font-mono" placeholder="From start" data-i18n-placeholder="gif.fromStart" oninput="gifUpdate()"/>
       </div>
       <div>
         <p class="label uppercase mb-1" data-i18n="gif.duration">Duration (seconds)</p>
@@ -1295,7 +1301,7 @@ input[type=range]::-moz-range-thumb { width:6px; height:36px; border-radius:9999
 
       <!-- Cookies -->
       <section>
-        <div class="flex items-center justify-between mb-1">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 mb-1">
           <p class="label uppercase" data-i18n="download.cookies">Cookie file (optional)</p>
           <span class="text-xs text-on-surface-variant" data-i18n="download.cookiesHint">For sites that require sign-in</span>
         </div>

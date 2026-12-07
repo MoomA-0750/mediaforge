@@ -75,7 +75,7 @@
   "crop.noScale": "No scaling",
   "crop.apply": "Apply crop",
   "gif.startTime": "Start time",
-  "gif.fromStart": "From the beginning",
+  "gif.fromStart": "From start",
   "gif.duration": "Duration (seconds)",
   "gif.fullLength": "Full length",
   "gif.loop": "Loop",
